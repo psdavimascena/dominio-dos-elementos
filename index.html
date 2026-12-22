@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Domínio dos Quatro Elementos</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--tinta:#fbf3e4;--suave:#c9bdd6;--placa:#1d1633;--linha:#4a3d6b;--ouro:#ffcf7a;--AIR:#ffe9a8;--WATER:#6fd0ff;--EARTH:#7be0a4;--FIRE:#ff9a55}
+*{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#120d22;color:var(--tinta);font:500 15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;overflow-x:hidden}
+h1,h2,.titulo{font-family:Cinzel,Georgia,serif;font-weight:900;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+b.num{font-variant-numeric:tabular-nums}
+
+#hud{width:100%;max-width:1180px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px}
+#barras{flex:1 1 220px;display:grid;gap:5px;font-size:13px}
+.barra{display:grid;grid-template-columns:72px 1fr 74px;align-items:center;gap:8px}
+.barra>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.trilho{height:12px;border-radius:6px;background:#0a0716;overflow:hidden;box-shadow:inset 0 0 0 1px var(--linha)}
+.trilho i{display:block;height:100%;width:0;border-radius:6px;transition:width .15s}
+#hud-hp-bar{background:linear-gradient(#8ff0b4,#2fae78)}
+#hud-hp-bar.baixo{background:linear-gradient(#ff9c8a,#d8323f)}
+#hud-despertar-bar{background:linear-gradient(#e4fbff,#48b8f2)}
+#poderes{display:flex;gap:6px}
+#poderes button{position:relative;overflow:hidden;width:62px;height:54px;display:grid;place-items:center;align-content:center;gap:2px;border:2px solid transparent;border-radius:14px;background:var(--placa);font-size:12px;font-weight:700;padding:0;transition:transform .12s}
+#poderes svg{width:22px;height:22px}
+.elem-btn{color:var(--c)}
+.elem-btn.active{background:var(--c)!important;color:#1b1430;transform:translateY(-2px)}
+#btn-special-move{color:var(--c)}
+#btn-special-move>:not(#special-cd-overlay){position:relative}
+#special-cd-overlay{position:absolute;inset:auto 0 0;background:#0a0716d9}
+#btn-despertar-state{color:#8f86ab}
+#btn-despertar-state.pronto{background:#dff7ff;color:#0b4a75;animation:pulso 1s infinite alternate}
+@keyframes pulso{to{box-shadow:0 0 22px #7fdcff}}
+#placar{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--suave)}
+#placar b{display:block;font-size:19px;line-height:1.1;color:var(--tinta)}
+#placar button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:var(--placa)}
+#placar button:hover,#poderes button:hover{filter:brightness(1.2)}
+#placar svg{width:20px;height:20px}
+
+#canvas-container{position:relative;overflow:hidden;border-radius:16px;background:#120d22;flex:none}
+#gameCanvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#boss-hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(70%,520px);pointer-events:none;text-shadow:0 1px 4px #000}
+#boss-hud div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+#boss-name{font-size:16px;color:#ffd9b8}
+#boss-hp-bar{background:linear-gradient(#ffb36b,#d9293a)}
+
+.tela{position:absolute;inset:0;z-index:5;overflow-y:auto;display:grid;align-content:safe center;justify-items:center;gap:12px;padding:16px;text-align:center;background:#120d22b8}
+.tela p{margin:0;max-width:60ch;color:#e4dbee}
+.tela h1{font-size:clamp(26px,4.2vw,46px);color:var(--ouro);text-shadow:0 3px 0 #5a2a2a,0 6px 24px #0008}
+.tela h2{font-size:clamp(24px,3.4vw,38px);color:var(--ouro)}
+.principal{border:0;border-radius:14px;min-height:50px;padding:0 28px;background:var(--ouro);color:#2a1733;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:18px;box-shadow:0 4px 0 #a8672f}
+.principal:hover{filter:brightness(1.08)}
+.principal:active{transform:translateY(3px);box-shadow:0 1px 0 #a8672f}
+#guia{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:920px;text-align:left;font-size:13px}
+#guia div{background:#1d1633d9;border-radius:12px;padding:10px 12px}
+#guia h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:15px;color:var(--c)}
+#guia svg{width:18px;height:18px}
+#teclas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:13px;color:#e4dbee}
+kbd{font:inherit;font-weight:700;background:#3a2f58;border-radius:5px;padding:1px 6px;color:#fff}
+.so-toque{display:none}
+#upgrade-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:880px}
+#upgrade-cards button{display:grid;align-content:start;gap:6px;text-align:left;border:2px solid var(--c);border-radius:14px;background:#1d1633f2;padding:14px;font-size:14px;transition:transform .12s}
+#upgrade-cards button:hover{transform:translateY(-4px);background:#2b2149}
+#upgrade-cards svg{width:30px;height:30px;color:var(--c)}
+#upgrade-cards strong{font-size:16px;color:var(--c)}
+#resultado{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 34px;color:var(--suave)}
+#resultado b{display:block;font-size:30px;line-height:1.1;color:var(--tinta)}
+
+#toque{display:none;width:100%;max-width:1180px;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#toque div{display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}
+#toque button{width:68px;height:68px;border:2px solid #ffffff40;border-radius:50%;background:#1d1633b8;display:grid;place-items:center;font-size:12px;font-weight:700;padding:0;touch-action:none;-webkit-touch-callout:none}
+#toque button:active{background:#6a58a0}
+#toque svg{width:24px;height:24px}
+@media(pointer:coarse){
+  #toque{display:flex}.so-toque{display:flex}.so-teclado{display:none!important}
+}
+@media(pointer:coarse) and (orientation:landscape){#toque{position:fixed;inset:auto 0 0;max-width:none;padding:0 max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left));z-index:4}#toque div{gap:6px}#toque button{width:54px;height:54px;font-size:12px}}
+@media(max-width:700px){
+  body{justify-content:flex-start}
+  .tela{position:fixed}
+  #guia{grid-template-columns:1fr 1fr}#upgrade-cards{grid-template-columns:1fr}
+  #poderes{width:100%}#poderes button{flex:1;width:auto}
+  #toque{margin-top:auto;padding:10px 4px 16px}
+}
+@media(max-height:520px){
+  body{gap:4px;padding:4px}
+  #hud{flex-wrap:nowrap}
+  #poderes button{width:46px;height:44px;font-size:0;gap:0}
+  .barra{grid-template-columns:68px 1fr}.barra>span:last-child{display:none}
+  .tela{position:fixed;gap:8px;padding:10px}#guia p{font-size:12px;line-height:1.3}
+}
+</style>
+</head>
+<body>
+<header id="hud">
+  <div id="barras">
+    <div class="barra"><span>Chi</span><div class="trilho"><i id="hud-hp-bar"></i></div><span id="hud-hp-text"></span></div>
+    <div class="barra"><span>Despertar</span><div class="trilho"><i id="hud-despertar-bar"></i></div><span id="hud-despertar-text"></span></div>
+  </div>
+  <div id="poderes">
+    <button id="btn-elem-AIR" data-elem="AIR" class="elem-btn" style="--c:var(--AIR)" title="Ataque de Ar [1]"><svg data-icone="AIR"></svg>Ar</button>
+    <button id="btn-elem-WATER" data-elem="WATER" class="elem-btn" style="--c:var(--WATER)" title="Ataque de Água [2]"><svg data-icone="WATER"></svg>Água</button>
+    <button id="btn-elem-EARTH" data-elem="EARTH" class="elem-btn" style="--c:var(--EARTH)" title="Ataque de Terra [3]"><svg data-icone="EARTH"></svg>Terra</button>
+    <button id="btn-elem-FIRE" data-elem="FIRE" class="elem-btn" style="--c:var(--FIRE)" title="Ataque de Fogo [4]"><svg data-icone="FIRE"></svg>Fogo</button>
+    <button id="btn-special-move" title="Técnica Especial [Clique direito, Shift ou K]"><div id="special-cd-overlay"></div><svg id="special-icon"></svg><span id="special-label"></span></button>
+    <button id="btn-despertar-state" title="Estado Desperto [E]"><svg data-icone="DESPERTAR"></svg>Estado</button>
+  </div>
+  <div id="placar">
+    <span>Onda<b class="num" id="hud-wave">1</b></span>
+    <span>Pontos<b class="num" id="hud-score">0</b></span>
+    <button id="btn-pause" aria-label="Pausar"><svg data-icone="PAUSA"></svg></button>
+    <button id="btn-mute" aria-label="Desligar som"><svg data-icone="SOM"></svg></button>
+  </div>
+</header>
+
+<main id="canvas-container">
+  <canvas id="gameCanvas"></canvas>
+  <div id="boss-hud" hidden>
+    <div><span id="boss-name" class="titulo"></span><span id="boss-hp-text"></span></div>
+    <div class="trilho"><i id="boss-hp-bar"></i></div>
+  </div>
+
+  <section id="screen-start" class="tela">
+    <h1>O Domínio dos Elementos</h1>
+    <p>Defenda o Templo das Quatro Colunas. Combine os quatro elementos, evolua entre as ondas e derrote os generais da Legião da Brasa.</p>
+    <div id="guia">
+      <div style="--c:var(--AIR)"><h3><svg data-icone="AIR"></svg>Ar</h3><p>Lâmina que atravessa inimigos. Especial: Tornado. Segure o pulo no ar para planar.</p></div>
+      <div style="--c:var(--WATER)"><h3><svg data-icone="WATER"></svg>Água</h3><p>Jato que molha e congela. Especial: Espinhos de Gelo e cura.</p></div>
+      <div style="--c:var(--EARTH)"><h3><svg data-icone="EARTH"></svg>Terra</h3><p>Rocha pesada. Especial: Pilar, que você ataca para arremessar.</p></div>
+      <div style="--c:var(--FIRE)"><h3><svg data-icone="FIRE"></svg>Fogo</h3><p>Rajada que queima. Especial: Relâmpago que salta entre alvos.</p></div>
+    </div>
+    <p><strong>Combos:</strong> gelo + terra, gelo + fogo, queimadura + ar, molhado + relâmpago.</p>
+    <div id="teclas" class="so-teclado">
+      <span><kbd>A</kbd> <kbd>D</kbd> mover</span><span><kbd>Espaço</kbd> pular</span><span><kbd>Q</kbd> esquivar</span><span><kbd>Clique</kbd> ou <kbd>J</kbd> atacar</span><span><kbd>Clique direito</kbd> ou <kbd>K</kbd> especial</span><span><kbd>1</kbd> a <kbd>4</kbd> elementos</span><span><kbd>E</kbd> Estado Desperto</span><span><kbd>P</kbd> pausar</span>
+    </div>
+    <p class="so-toque">Toque na arena para mirar e atacar.</p>
+    <button id="btn-start" class="principal">Dominar os Elementos</button>
+    <p id="start-highscore">Recorde: <strong>0</strong></p>
+  </section>
+
+  <section id="screen-upgrade" class="tela" hidden>
+    <h2>Meditação Espiritual</h2>
+    <p>Onda concluída! Escolha uma Bênção Elemental<span class="so-teclado"> (ou tecle 1, 2 ou 3)</span>.</p>
+    <div id="upgrade-cards"></div>
+  </section>
+
+  <section id="screen-pause" class="tela" hidden>
+    <h2>Jogo pausado</h2>
+    <p>Respire fundo e mantenha o equilíbrio dos quatro elementos.</p>
+    <button id="btn-resume" class="principal">Continuar Batalha</button>
+  </section>
+
+  <section id="screen-gameover" class="tela" hidden>
+    <h2>O Ciclo Continua...</h2>
+    <p>Seu Chi se esgotou, mas cada batalha fortalece o seu domínio.</p>
+    <div id="resultado">
+      <span>Onda<b class="num" id="stat-wave">1</b></span><span>Derrotados<b class="num" id="stat-kills">0</b></span><span>Pontuação<b class="num" id="stat-score">0</b></span><span>Recorde<b class="num" id="stat-highscore">0</b></span>
+    </div>
+    <button id="btn-restart" class="principal">Jogar Novamente</button>
+  </section>
+</main>
+
+<div id="toque">
+  <div><button id="touch-left" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="touch-right" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div><button id="touch-special">Especial</button><button id="touch-dash">Esquiva</button><button id="touch-attack">Atacar</button><button id="touch-jump">Pular</button></div>
+</div>
+<script>
+    // --------------------------------------------------------------------------
+    // 1. SINTETIZADOR DE ÁUDIO ELEMENTAL E RELÂMPAGO (WEB AUDIO API)
+    // --------------------------------------------------------------------------
+    class ElementalAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.saida = this.ctx.createGain();
+          this.saida.gain.value = this.muted ? 0 : 0.8;
+          this.saida.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.saida) this.saida.gain.value = this.muted ? 0 : 0.8;
+        return this.muted;
+      }
+
+      createNoiseBuffer(duration = 0.4) {
+        const sampleRate = this.ctx.sampleRate;
+        const length = Math.floor(sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buffer;
+      }
+
+      // Trilha gerada na hora: passeio aleatório por uma escala pentatônica; nos chefes, mais rápida e com tambor.
+      musica(chefe) {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const agora = this.ctx.currentTime;
+        if (!(this.proxima > agora - 0.5)) this.proxima = agora + 0.05;
+        const tom = (f, t, dur, vol, tipo) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = tipo; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(this.saida); o.start(t); o.stop(t + dur + 0.02);
+          return o;
+        };
+        while (this.proxima < agora + 0.12) {
+          const escala = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33], i = (this.tempo = (this.tempo ?? -1) + 1), t = this.proxima;
+          this.nota = Math.max(0, Math.min(7, (this.nota ?? 3) + Math.floor(Math.random() * 5) - 2));
+          if (i % 4 === 0 || Math.random() < 0.6) tom(escala[this.nota], t, 0.9, 0.05, 'triangle');
+          if (i % 16 === 0) { tom(110, t, 4.5, 0.05, 'sine'); tom(i % 32 ? 146.83 : 164.81, t, 4.5, 0.03, 'sine'); }
+          if (chefe && i % 2 === 0) tom(80, t, 0.22, 0.22, 'sine').frequency.exponentialRampToValueAtTime(42, t + 0.18);
+          this.proxima += chefe ? 0.2 : 0.32;
+        }
+      }
+
+      playAir(isTornado = false) {
+        if (this.muted) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const dur = isTornado ? 0.65 : 0.30;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = this.createNoiseBuffer(dur);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(420, now);
+          filter.frequency.exponentialRampToValueAtTime(isTornado ? 1900 : 1500, now + dur * 0.5);
+          filter.frequency.exponentialRampToValueAtTime(360, now + dur);
+          filter.Q.value = isTornado ? 5.0 : 3.2;
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(isTornado ? 0.28 : 0.22, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.saida);
+          noise.start(now);
+        } catch (e) {}
+      }
+
+      playWater(isHeal = false) {
+        if (this.muted) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isHeal ? 440 : 320, now);
+          osc.frequency.exponentialRampToValueAtTime(isHeal ? 987.77 : 860, now + 0.22);
+
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.2, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+          osc.connect(gain);
+          gain.connect(this.saida);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } catch (e) {}
+      }
+
+      playEarth() {
+        if (this.muted) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.32);
+
+          gain.gain.setValueAtTime(0.34, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+          osc.connect(gain);
+          gain.connect(this.saida);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } catch (e) {}
+      }
+
+      playFire() {
+        if (this.muted) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = this.createNoiseBuffer(0.28);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1450, now);
+          filter.frequency.exponentialRampToValueAtTime(260, now + 0.26);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.saida);
+          noise.start(now);
+        } catch (e) {}
+      }
+
+      playLightning() {
+        if (this.muted) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          // Estalo elétrico agudo + zumbido
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(1250, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.24);
+
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+          osc.connect(gain);
+          gain.connect(this.saida);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } catch (e) {}
+      }
+
+      playComboCrit() {
+        if (this.muted) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          [587.33, 880, 1174.66].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+            gain.gain.setValueAtTime(0.18, now + idx * 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.24);
+            osc.connect(gain);
+            gain.connect(this.saida);
+            osc.start(now + idx * 0.04);
+            osc.stop(now + idx * 0.04 + 0.25);
+          });
+        } catch (e) {}
+      }
+
+      playDespertarState() {
+        if (this.muted) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const freqs = [261.63, 392.0, 587.33, 659.25];
+          freqs.forEach((f) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.14, now + 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+            osc.connect(gain);
+            gain.connect(this.saida);
+            osc.start(now);
+            osc.stop(now + 1.2);
+          });
+        } catch (e) {}
+      }
+
+      playHit() {
+        if (this.muted) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.15);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(this.saida);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } catch (e) {}
+      }
+    }
+
+    const audio = new ElementalAudio();
+
+    // --------------------------------------------------------------------------
+    // 2. CONFIGURAÇÃO GLOBAL, METADADOS ELEMENTAIS E BÊNÇÃOS ESPIRITUAIS
+    // --------------------------------------------------------------------------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    const ELEMENTS = {
+      AIR: {
+        name: 'Ar',
+        color: '#fde68a',
+        secondary: '#ffffff',
+        cooldown: 0.24,
+        specialCooldown: 4.5,
+        specialName: 'Tornado',
+        specialIcon: '🌪️',
+        speed: 800,
+        damage: 18,
+        knockback: 440
+      },
+      WATER: {
+        name: 'Água',
+        color: '#38bdf8',
+        secondary: '#bae6fd',
+        cooldown: 0.28,
+        specialCooldown: 5.5,
+        specialName: 'Gelo',
+        specialIcon: '❄️',
+        speed: 650,
+        damage: 20,
+        knockback: 140
+      },
+      EARTH: {
+        name: 'Terra',
+        color: '#34d399',
+        secondary: '#78716c',
+        cooldown: 0.44,
+        specialCooldown: 4.8,
+        specialName: 'Pilar',
+        specialIcon: '⛰️',
+        speed: 550,
+        damage: 38,
+        knockback: 280
+      },
+      FIRE: {
+        name: 'Fogo',
+        color: '#fb923c',
+        secondary: '#ef4444',
+        cooldown: 0.25,
+        specialCooldown: 6.0,
+        specialName: 'Raio',
+        specialIcon: '⚡',
+        speed: 730,
+        damage: 28,
+        knockback: 160
+      }
+    };
+
+    const SPIRIT_UPGRADES = [
+      {
+        id: 'AIR_MASTERY',
+        icon: '🌪️',
+        title: 'Maestria dos Ventos',
+        color: 'border-amber-300/50 text-amber-200',
+        desc: '+1 Salto Aéreo extra, Tornados maiores e +15% de velocidade de movimento.',
+        apply: (p, b) => { b.extraJumps += 1; b.tornadoScale += 0.35; b.moveSpeedMult += 0.15; }
+      },
+      {
+        id: 'DEEP_HEALING',
+        icon: '🌊',
+        title: 'Cura das Águas Profundas',
+        color: 'border-sky-400/50 text-sky-300',
+        desc: '+25 Chi Máximo, restaura 30 Chi agora e dobra a cura dos Espinhos de Gelo.',
+        apply: (p, b) => {
+          p.maxHp += 25;
+          p.hp = Math.min(p.maxHp, p.hp + 30);
+          b.waterHealBonus += 14;
+        }
+      },
+      {
+        id: 'MOUNTAIN_STANCE',
+        icon: '🪨',
+        title: 'Postura da Montanha',
+        color: 'border-emerald-400/50 text-emerald-300',
+        desc: 'Pilares de Terra têm +60% de resistência e causam +40% de dano ao serem arremessados.',
+        apply: (p, b) => { b.earthWallHpMult += 0.6; b.earthDamageMult += 0.4; }
+      },
+      {
+        id: 'BLUE_FLAME',
+        icon: '🔥',
+        title: 'Coração da Chama Azul',
+        color: 'border-orange-400/50 text-orange-300',
+        desc: 'Ataques de Fogo e Relâmpagos causam +30% de dano e atingem +1 alvo em cadeia.',
+        apply: (p, b) => { b.fireDamageMult += 0.30; b.lightningChains += 1; b.blueFire = true; }
+      },
+      {
+        id: 'COSMIC_ENERGY',
+        icon: '✨',
+        title: 'Fonte Interior',
+        color: 'border-cyan-400/50 text-cyan-300',
+        desc: 'Estado Desperto carrega 35% mais rápido e recarga das Técnicas Especiais reduzida em 20%.',
+        apply: (p, b) => { b.despertarChargeMult += 0.35; b.specialCdMult *= 0.80; }
+      },
+      {
+        id: 'DESPERTAR_HARMONY',
+        icon: '🪷',
+        title: 'Harmonia Elemental',
+        color: 'border-purple-400/50 text-purple-300',
+        desc: 'Todos os Combos Elementais causam +35% de dano crítico e restauram 8 de Chi.',
+        apply: (p, b) => { b.comboDamageMult += 0.35; b.comboHeal += 8; }
+      }
+    ];
+
+    // Alguns navegadores bloqueiam o armazenamento em arquivos locais; o jogo segue sem recorde salvo.
+    function lerRecorde() { try { return Number(localStorage.getItem('dominio_elementos_recorde')) || 0; } catch { return 0; } }
+    function salvarRecorde() { try { localStorage.setItem('dominio_elementos_recorde', String(state.highScore)); } catch {} }
+
+    const state = {
+      streak: 0,
+      streakTimer: 0,
+      orbs: [],
+      ghosts: [],
+      running: false,
+      paused: false,
+      inUpgradeMenu: false,
+      gameOver: false,
+      score: 0,
+      highScore: lerRecorde(),
+      kills: 0,
+      wave: 1,
+      waveEnemiesRemaining: 0,
+      waveSpawnTimer: 0,
+      waveBannerTimer: 0,
+      screenShake: 0,
+      hitStopTimer: 0,
+      time: 0,
+
+      // Bônus acumulados das Bênçãos Espirituais
+      blessings: {
+        extraJumps: 0,
+        tornadoScale: 1.0,
+        moveSpeedMult: 1.0,
+        waterHealBonus: 0,
+        earthWallHpMult: 1.0,
+        earthDamageMult: 1.0,
+        fireDamageMult: 1.0,
+        lightningChains: 2,
+        blueFire: false,
+        despertarChargeMult: 1.0,
+        specialCdMult: 1.0,
+        comboDamageMult: 1.0,
+        comboHeal: 0
+      },
+
+      // Jogador
+      player: {
+        x: 500,
+        y: 360,
+        vx: 0,
+        vy: 0,
+        radius: 22,
+        facing: 1,
+        onGround: false,
+        coyote: 0,
+        jumpBuffer: 0,
+        dashTimer: 0,
+        dashCooldown: 0,
+        squash: 0,
+        aimAngle: 0,
+        jumpsUsed: 0,
+        gliding: false,
+        speedBoostTimer: 0,
+        hp: 100,
+        maxHp: 100,
+        element: 'AIR',
+        attackCooldown: 0,
+        specialCooldowns: { AIR: 0, WATER: 0, EARTH: 0, FIRE: 0 },
+        bendAnimTimer: 0,
+        invulnTimer: 0,
+
+        // Estado Desperto
+        despertarCharge: 0,
+        despertarActive: false,
+        despertarTimer: 0
+      },
+
+      pointer: { x: 640, y: 320, down: false },
+      keys: {},
+
+      platforms: [],
+      earthWalls: [],
+      tornadoes: [],
+      iceSpikes: [],
+      lightningBolts: [],
+      projectiles: [],
+      enemyProjectiles: [],
+      enemies: [],
+      particles: [],
+      floatingTexts: [],
+      lastTimestamp: 0
+    };
+
+    const WORLD_W = 1000;
+    const WORLD_H = 562;
+    const FLOOR_Y = 492;
+    const GRAVITY = 1450;
+
+    // --------------------------------------------------------------------------
+    // 3. ELEMENTOS DE INTERFACE (DOM) E ATUALIZAÇÃO DE HUD
+    // --------------------------------------------------------------------------
+    const dom = {
+      hpText: document.getElementById('hud-hp-text'),
+      hpBar: document.getElementById('hud-hp-bar'),
+      despertarText: document.getElementById('hud-despertar-text'),
+      despertarBar: document.getElementById('hud-despertar-bar'),
+      btnDespertarState: document.getElementById('btn-despertar-state'),
+      btnSpecial: document.getElementById('btn-special-move'),
+      specialCdOverlay: document.getElementById('special-cd-overlay'),
+      specialIcon: document.getElementById('special-icon'),
+      specialLabel: document.getElementById('special-label'),
+      wave: document.getElementById('hud-wave'),
+      score: document.getElementById('hud-score'),
+      bossHud: document.getElementById('boss-hud'),
+      bossName: document.getElementById('boss-name'),
+      bossHpText: document.getElementById('boss-hp-text'),
+      bossHpBar: document.getElementById('boss-hp-bar'),
+      screenStart: document.getElementById('screen-start'),
+      screenUpgrade: document.getElementById('screen-upgrade'),
+      upgradeCards: document.getElementById('upgrade-cards'),
+      screenPause: document.getElementById('screen-pause'),
+      screenGameOver: document.getElementById('screen-gameover'),
+      btnPause: document.getElementById('btn-pause'),
+      btnMute: document.getElementById('btn-mute')
+    };
+
+    function selectElement(elemKey) {
+      if (!ELEMENTS[elemKey]) return;
+      state.player.element = elemKey;
+      dom.btnSpecial.style.setProperty('--c', `var(--${elemKey})`);
+      icone(dom.specialIcon, elemKey);
+      dom.specialLabel.textContent = ELEMENTS[elemKey].specialName;
+      document.querySelectorAll('.elem-btn').forEach((btn) => {
+        const ativo = btn.dataset.elem === elemKey;
+        btn.classList.toggle('active', ativo);
+        btn.setAttribute('aria-pressed', String(ativo));
+      });
+      updateHUD();
+    }
+
+    // Roda a cada quadro: só toca no DOM quando o valor muda.
+    const ultimo = new Map();
+    function mostrar(chave, valor, aplicar) {
+      if (ultimo.get(chave) === valor) return;
+      ultimo.set(chave, valor);
+      aplicar(valor);
+    }
+    function updateHUD() {
+      const p = state.player, pct = (a, b) => `${Math.round(Math.max(0, Math.min(1, a / b)) * 100)}%`;
+      const texto = (el) => (v) => { el.textContent = v; }, largura = (el) => (v) => { el.style.width = v; };
+      mostrar('hp', `${Math.ceil(p.hp)} / ${p.maxHp}`, texto(dom.hpText));
+      mostrar('hpb', pct(p.hp, p.maxHp), largura(dom.hpBar));
+      mostrar('hpc', p.hp / p.maxHp < 0.3, (v) => dom.hpBar.classList.toggle('baixo', v));
+      const carga = p.despertarActive ? pct(p.despertarTimer, 8) : pct(p.despertarCharge, 100);
+      mostrar('av', p.despertarActive ? 'Ativo!' : carga, texto(dom.despertarText));
+      mostrar('avb', carga, largura(dom.despertarBar));
+      mostrar('avp', p.despertarActive || p.despertarCharge >= 100, (v) => dom.btnDespertarState.classList.toggle('pronto', v));
+      mostrar('cd', pct(p.specialCooldowns[p.element], ELEMENTS[p.element].specialCooldown * state.blessings.specialCdMult), (v) => { dom.specialCdOverlay.style.height = v; });
+      const chefe = state.enemies.find((e) => e.isBoss && !e.dead);
+      mostrar('bo', Boolean(chefe) && state.running, (v) => { dom.bossHud.hidden = !v; });
+      if (chefe) {
+        mostrar('bn', chefe.bossTitle, texto(dom.bossName));
+        mostrar('bt', `${Math.max(0, Math.ceil(chefe.hp))} / ${chefe.maxHp}`, texto(dom.bossHpText));
+        mostrar('bb', pct(chefe.hp, chefe.maxHp), largura(dom.bossHpBar));
+      }
+      mostrar('on', state.wave, texto(dom.wave));
+      mostrar('pt', state.score, texto(dom.score));
+    }
+
+    function addFloatingText(text, x, y, color = '#ffffff', size = 16) {
+      state.floatingTexts.push({
+        text,
+        x,
+        y,
+        vy: -55,
+        color,
+        size,
+        alpha: 1
+      });
+    }
+
+    const TIPO_POR_COR = { '#a8a29e': 'lasca', '#78716c': 'lasca', '#bae6fd': 'lasca', '#94a3b8': 'lasca', '#f8fafc': 'fumaca' };
+    const MAX_PARTICULAS = 420;
+    function spawnParticles(x, y, color, count = 12, speedScale = 1) {
+      const tipo = TIPO_POR_COR[color] || 'faisca';
+      for (let i = 0; i < count && state.particles.length < MAX_PARTICULAS; i++) {
+        const angle = Math.random() * Math.PI * 2, speed = (60 + Math.random() * 195) * speedScale, life = 0.35 + Math.random() * 0.4;
+        state.particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 35, radius: 2.5 + Math.random() * 4.2, color, tipo, life, maxLife: life });
+      }
+    }
+    function anel(x, y, color, radius, life = 0.35) { state.particles.push({ x, y, vx: 0, vy: 0, color, radius, tipo: 'anel', life, maxLife: life }); }
+    function poeira(x, y, n) {
+      for (let i = 0; i < n && state.particles.length < MAX_PARTICULAS; i++) state.particles.push({ x: x + (Math.random() - 0.5) * 16, y, vx: (Math.random() - 0.5) * 120, vy: -10 - Math.random() * 30, radius: 5 + Math.random() * 4, color: '#e9dccb', tipo: 'fumaca', life: 0.4, maxLife: 0.4 });
+    }
+
+    // Efeitos visuais seguem animando mesmo na meditação e no fim de jogo.
+    function atualizarEfeitos(dt) {
+      state.screenShake = Math.max(0, state.screenShake - dt * 28);
+      state.player.squash = Math.max(0, state.player.squash - dt * 6);
+      for (const pt of state.particles) {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        if (pt.tipo === 'lasca') pt.vy += 700 * dt;
+        pt.life -= dt;
+      }
+      for (const ft of state.floatingTexts) { ft.y += ft.vy * dt; ft.alpha -= dt * 0.85; }
+      for (const g of state.ghosts) g.t -= dt;
+      state.particles = state.particles.filter((q) => q.life > 0);
+      state.floatingTexts = state.floatingTexts.filter((q) => q.alpha > 0);
+      state.ghosts = state.ghosts.filter((q) => q.t > 0);
+    }
+
+    function addDespertarCharge(amount) {
+      const p = state.player;
+      if (p.despertarActive) return;
+      p.despertarCharge = Math.min(100, p.despertarCharge + amount * state.blessings.despertarChargeMult);
+    }
+
+    // --------------------------------------------------------------------------
+    // 4. INICIALIZAÇÃO DE PARTIDA, ONDAS, CHEFES E BÊNÇÃOS ESPIRITUAIS
+    // --------------------------------------------------------------------------
+    function initArenaPlatforms() {
+      state.platforms = [
+        { x: 125, y: 375, w: 195, h: 14 },
+        { x: 680, y: 375, w: 195, h: 14 },
+        { x: 400, y: 278, w: 200, h: 14 }
+      ];
+    }
+
+    function startGame() {
+      audio.init();
+      state.running = true;
+      state.paused = false;
+      state.inUpgradeMenu = false;
+      state.gameOver = false;
+      state.score = 0;
+      state.kills = 0;
+      state.wave = 1;
+      state.screenShake = 0;
+      state.hitStopTimer = 0;
+
+      state.blessings = {
+        extraJumps: 0,
+        tornadoScale: 1.0,
+        moveSpeedMult: 1.0,
+        waterHealBonus: 0,
+        earthWallHpMult: 1.0,
+        earthDamageMult: 1.0,
+        fireDamageMult: 1.0,
+        lightningChains: 2,
+        blueFire: false,
+        despertarChargeMult: 1.0,
+        specialCdMult: 1.0,
+        comboDamageMult: 1.0,
+        comboHeal: 0
+      };
+
+      const p = state.player;
+      p.x = WORLD_W * 0.5;
+      p.y = FLOOR_Y - p.radius;
+      p.vx = 0;
+      p.vy = 0;
+      p.hp = 100;
+      p.maxHp = 100;
+      p.element = 'AIR';
+      p.specialCooldowns = { AIR: 0, WATER: 0, EARTH: 0, FIRE: 0 };
+      p.despertarCharge = 0;
+      p.despertarActive = false;
+      p.despertarTimer = 0;
+      p.invulnTimer = 0;
+      p.dashTimer = 0;
+      p.dashCooldown = 0;
+      p.jumpsUsed = 0;
+      p.attackCooldown = 0;
+      p.gliding = false;
+      p.speedBoostTimer = 0;
+
+      state.earthWalls = [];
+      state.tornadoes = [];
+      state.iceSpikes = [];
+      state.lightningBolts = [];
+      state.projectiles = [];
+      state.enemyProjectiles = [];
+      state.orbs = [];
+      state.ghosts = [];
+      state.streak = 0;
+      state.streakTimer = 0;
+      state.enemies = [];
+      state.particles = [];
+      state.floatingTexts = [];
+
+      initArenaPlatforms();
+      selectElement('AIR');
+      startWave(1);
+      updateHUD();
+
+      dom.screenStart.hidden = true;
+      dom.screenUpgrade.hidden = true;
+      dom.screenPause.hidden = true;
+      dom.screenGameOver.hidden = true;
+    }
+
+    function startWave(waveNum) {
+      state.wave = waveNum;
+      const isBossWave = waveNum % 3 === 0;
+      state.waveEnemiesRemaining = isBossWave ? 3 + Math.floor(waveNum / 3) : 4 + waveNum * 2;
+      state.waveSpawnTimer = 0.6;
+      state.waveBannerTimer = 2.4;
+
+      if (isBossWave) {
+        spawnBoss(waveNum);
+      }
+      updateHUD();
+    }
+
+    function spawnBoss(waveNum) {
+      const isDama = waveNum % 6 === 0;
+      const bossHp = (isDama ? 680 : 520) + waveNum * 45;
+      state.enemies.push({
+        type: 'BOSS',
+        isBoss: true,
+        isDama,
+        bossTitle: isDama ? 'Dama Voltaica' : 'General Ferrobrasa',
+        x: WORLD_W - 90,
+        y: FLOOR_Y - 30,
+        vx: 0,
+        vy: 0,
+        radius: 30,
+        hp: bossHp,
+        maxHp: bossHp,
+        speed: isDama ? 175 : 135,
+        attackCooldown: 1.5,
+        specialBossTimer: 3.2,
+        telegraphTimer: 0,
+        frozenTimer: 0,
+        wetStacks: 0,
+        burnTimer: 0,
+        hitFlash: 0,
+        shielded: false
+      });
+      state.screenShake = 10;
+      audio.playFire();
+    }
+
+    function spawnEnemy() {
+      const fromLeft = Math.random() < 0.5;
+      const spawnX = fromLeft ? -25 : WORLD_W + 25;
+      const roll = Math.random();
+
+      let type = 'FIRE_SOLDIER';
+      if (state.wave >= 4 && roll > 0.78) {
+        type = 'LIGHTNING_ELITE';
+      } else if (state.wave >= 2 && roll > 0.58) {
+        type = 'DARK_SPIRIT';
+      } else if (roll > 0.34) {
+        type = 'SHIELD_WARRIOR';
+      } else if (roll > 0.16) {
+        type = 'FIRE_MAGE';
+      }
+
+      const scaleHp = 1 + (state.wave - 1) * 0.15;
+
+      if (type === 'DARK_SPIRIT') {
+        state.enemies.push({
+          type,
+          x: spawnX,
+          y: 220 + Math.random() * 165,
+          vx: 0,
+          vy: 0,
+          radius: 21,
+          hp: Math.round(55 * scaleHp),
+          maxHp: Math.round(55 * scaleHp),
+          speed: 148 + state.wave * 5,
+          attackCooldown: 1.4,
+          frozenTimer: 0,
+          wetStacks: 0,
+          burnTimer: 0,
+          hitFlash: 0,
+          bobPhase: Math.random() * Math.PI * 2
+        });
+      } else if (type === 'LIGHTNING_ELITE') {
+        state.enemies.push({
+          type,
+          x: spawnX,
+          y: FLOOR_Y - 23,
+          vx: 0,
+          vy: 0,
+          radius: 23,
+          hp: Math.round(70 * scaleHp),
+          maxHp: Math.round(70 * scaleHp),
+          speed: 105 + state.wave * 4,
+          attackCooldown: 2.2,
+          telegraphTimer: 0,
+          aimAngle: 0,
+          frozenTimer: 0,
+          wetStacks: 0,
+          burnTimer: 0,
+          hitFlash: 0
+        });
+      } else if (type === 'SHIELD_WARRIOR') {
+        state.enemies.push({
+          type,
+          shielded: true,
+          facing: fromLeft ? 1 : -1,
+          x: spawnX,
+          y: FLOOR_Y - 23,
+          vx: 0,
+          vy: 0,
+          radius: 23,
+          hp: Math.round(88 * scaleHp),
+          maxHp: Math.round(88 * scaleHp),
+          speed: 122 + state.wave * 4,
+          attackCooldown: 0.95,
+          frozenTimer: 0,
+          wetStacks: 0,
+          burnTimer: 0,
+          hitFlash: 0
+        });
+      } else if (type === 'FIRE_MAGE') {
+        state.enemies.push({
+          type,
+          x: spawnX,
+          y: FLOOR_Y - 22,
+          vx: 0,
+          vy: 0,
+          radius: 22,
+          hp: Math.round(62 * scaleHp),
+          maxHp: Math.round(62 * scaleHp),
+          speed: 98 + state.wave * 4,
+          attackCooldown: 1.5 + Math.random() * 0.7,
+          frozenTimer: 0,
+          wetStacks: 0,
+          burnTimer: 0,
+          hitFlash: 0
+        });
+      } else {
+        state.enemies.push({
+          type,
+          x: spawnX,
+          y: FLOOR_Y - 22,
+          vx: 0,
+          vy: 0,
+          radius: 22,
+          hp: Math.round(72 * scaleHp),
+          maxHp: Math.round(72 * scaleHp),
+          speed: 136 + state.wave * 5,
+          attackCooldown: 0.85,
+          frozenTimer: 0,
+          wetStacks: 0,
+          burnTimer: 0,
+          hitFlash: 0
+        });
+      }
+    }
+
+    const ELEMENTO_DA_BENCAO = { AIR_MASTERY: 'AIR', DEEP_HEALING: 'WATER', MOUNTAIN_STANCE: 'EARTH', BLUE_FLAME: 'FIRE' };
+    function openSpiritUpgradeMenu() {
+      state.inUpgradeMenu = true;
+      state.enemyProjectiles = [];
+      const sorteio = [...SPIRIT_UPGRADES];
+      for (let i = sorteio.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [sorteio[i], sorteio[k]] = [sorteio[k], sorteio[i]]; }
+
+      dom.upgradeCards.replaceChildren(...sorteio.slice(0, 3).map((upg) => {
+        const elem = ELEMENTO_DA_BENCAO[upg.id], card = document.createElement('button');
+        card.style.setProperty('--c', elem ? `var(--${elem})` : '#a9e6ff');
+        card.innerHTML = `<svg></svg><strong>${upg.title}</strong><span>${upg.desc}</span>`;
+        icone(card.firstChild, elem || 'DESPERTAR');
+        card.addEventListener('click', () => {
+          if (!state.inUpgradeMenu) return;
+          upg.apply(state.player, state.blessings);
+          audio.playDespertarState();
+          state.inUpgradeMenu = false;
+          dom.screenUpgrade.hidden = true;
+          startWave(state.wave + 1);
+          updateHUD();
+        });
+        return card;
+      }));
+      dom.screenUpgrade.hidden = false;
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. MOVIMENTO, PLANADOR, ATAQUES PRIMÁRIOS E TÉCNICAS ESPECIAIS
+    // --------------------------------------------------------------------------
+    const jogando = () => state.running && !state.gameOver && !state.paused && !state.inUpgradeMenu;
+
+    function handleJump() {
+      if (!jogando()) return;
+      const p = state.player;
+      if (p.despertarActive) return;
+      const maxJumps = (p.element === 'AIR' ? 2 : 1) + state.blessings.extraJumps;
+
+      if (p.onGround || p.coyote > 0) { // tolerância de alguns quadros ao sair da borda
+        p.vy = -615;
+        p.onGround = false;
+        p.coyote = 0;
+        p.jumpsUsed = 1;
+        poeira(p.x, p.y + p.radius, 5);
+        if (p.element === 'AIR') audio.playAir(false);
+      } else if (p.jumpsUsed < maxJumps) {
+        p.vy = -570;
+        p.jumpsUsed++;
+        audio.playAir(false);
+        spawnParticles(p.x, p.y + p.radius, '#ffffff', 10, 0.8);
+        anel(p.x, p.y + p.radius, '#fff3c4', 34);
+      } else {
+        p.jumpBuffer = 0.12; // pulo pedido pouco antes de tocar o chão
+      }
+    }
+    // Soltar o botão cedo encurta o pulo.
+    function releaseJump() { if (state.player.vy < -260) state.player.vy = -260; }
+
+    function performDash() {
+      const p = state.player;
+      if (!jogando() || p.dashCooldown > 0 || p.despertarActive) return;
+      p.dashTimer = 0.18;
+      p.dashCooldown = 0.9;
+      p.vy = 0;
+      audio.playAir(false);
+      poeira(p.x, p.y + p.radius, 6);
+    }
+
+    function activateDespertarState() {
+      const p = state.player;
+      if (!state.running || state.gameOver || state.paused || state.inUpgradeMenu) return;
+      if (p.despertarCharge < 100 || p.despertarActive) return;
+
+      p.despertarActive = true;
+      p.despertarTimer = 8.0;
+      p.despertarCharge = 0;
+      state.screenShake = 14;
+      state.hitStopTimer = 0.06;
+
+      audio.playDespertarState();
+      spawnParticles(p.x, p.y, '#38bdf8', 38, 1.6);
+      spawnParticles(p.x, p.y, '#ffffff', 22, 1.3);
+      anel(p.x, p.y, '#bff0ff', 320, 0.6);
+      addFloatingText('ESTADO DESPERTO!', p.x, p.y - 56, '#7dd3fc', 20);
+
+      for (const enemy of state.enemies) {
+        const dx = enemy.x - p.x;
+        const dist = Math.max(1, Math.abs(dx));
+        if (dist < 320) {
+          enemy.vx += (dx / dist) * 520;
+          enemy.vy = -250;
+          damageEnemy(enemy, 35, 'DESPERTAR');
+        }
+      }
+      updateHUD();
+    }
+
+    // ATAQUE PRIMÁRIO (Clique Esquerdo / J / Z)
+    function performElementalBending(targetX, targetY) {
+      if (!state.running || state.gameOver || state.paused || state.inUpgradeMenu) return;
+      const p = state.player;
+      if (p.attackCooldown > 0) return;
+
+      const dx = targetX - p.x;
+      const dy = targetY - p.y;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const dirX = dx / len;
+      const dirY = dy / len;
+
+      p.facing = dirX >= 0 ? 1 : -1;
+      p.bendAnimTimer = 0.24;
+      p.aimAngle = Math.atan2(dirY, dirX);
+
+      // No Estado Desperto dispara os 4 elementos simultaneamente!
+      if (p.despertarActive) {
+        p.attackCooldown = 0.21;
+        audio.playAir(false);
+        audio.playFire();
+        ['AIR', 'WATER', 'EARTH', 'FIRE'].forEach((ek, i) => {
+          const spread = (i - 1.5) * 0.11;
+          const angle = Math.atan2(dirY, dirX) + spread;
+          spawnProjectile(
+            p.x + Math.cos(angle) * 26,
+            p.y + Math.sin(angle) * 26,
+            Math.cos(angle) * 780,
+            Math.sin(angle) * 780,
+            ek,
+            true
+          );
+        });
+        return;
+      }
+
+      const elem = p.element;
+      const meta = ELEMENTS[elem];
+      p.attackCooldown = meta.cooldown;
+
+      if (elem === 'AIR') {
+        audio.playAir(false);
+        spawnProjectile(p.x + dirX * 24, p.y + dirY * 24, dirX * meta.speed, dirY * meta.speed, 'AIR', false);
+      } else if (elem === 'WATER') {
+        audio.playWater(false);
+        spawnProjectile(p.x + dirX * 24, p.y + dirY * 24, dirX * meta.speed, dirY * meta.speed, 'WATER', false);
+      } else if (elem === 'EARTH') {
+        audio.playEarth();
+        // Verifica se há um Pilar de Terra à frente para arremessá-lo!
+        let launchedWall = false;
+        for (let i = state.earthWalls.length - 1; i >= 0; i--) {
+          const w = state.earthWalls[i];
+          if (Math.abs(w.x - p.x) < 115 && Math.sign(w.x - p.x) === p.facing) {
+            state.earthWalls.splice(i, 1);
+            launchedWall = true;
+            state.screenShake = 8;
+            spawnParticles(w.x, w.y - 35, '#a8a29e', 16, 1.2);
+            addFloatingText('ARREMESSO TECTÔNICO!', w.x, w.y - 75, '#34d399', 15);
+            state.projectiles.push({
+              x: w.x,
+              y: w.y - 35,
+              vx: p.facing * 720,
+              vy: -40,
+              element: 'EARTH',
+              isLaunchedPillar: true,
+              hitIds: new Set(),
+              radius: 28,
+              damage: Math.round(95 * state.blessings.earthDamageMult),
+              knockback: 580,
+              life: 1.5,
+              rot: 0,
+              isDespertarEmpowered: true
+            });
+            break;
+          }
+        }
+        if (!launchedWall) {
+          spawnProjectile(p.x + dirX * 26, p.y - 6, dirX * meta.speed, dirY * meta.speed - 45, 'EARTH', false);
+        }
+      } else if (elem === 'FIRE') {
+        audio.playFire();
+        spawnProjectile(p.x + dirX * 24, p.y + dirY * 24, dirX * meta.speed, dirY * meta.speed, 'FIRE', false);
+      }
+    }
+
+    // TÉCNICA ESPECIAL EXCLUSIVA DE CADA ELEMENTO (Clique Direito / Shift / K)
+    function performSpecialBending() {
+      if (!state.running || state.gameOver || state.paused || state.inUpgradeMenu) return;
+      const p = state.player;
+      const elem = p.element;
+
+      if (p.specialCooldowns[elem] > 0) return;
+
+      const baseCd = ELEMENTS[elem].specialCooldown * state.blessings.specialCdMult;
+      p.specialCooldowns[elem] = baseCd;
+      p.bendAnimTimer = 0.35;
+      p.aimAngle = p.facing > 0 ? 0 : Math.PI;
+      updateHUD();
+
+      if (elem === 'AIR') {
+        // 🌪️ TORNADO ASCENDENTE + IMPULSO DE VELOCIDADE
+        audio.playAir(true);
+        p.speedBoostTimer = 3.2;
+        const scale = state.blessings.tornadoScale;
+        state.tornadoes.push({
+          x: p.x + p.facing * 45,
+          y: FLOOR_Y,
+          vx: p.facing * 260,
+          radius: 42 * scale,
+          height: 155 * scale,
+          life: 2.8,
+          tickTimer: 0
+        });
+        spawnParticles(p.x, p.y, '#fef08a', 18, 1.2);
+        addFloatingText('TORNADO + AGILIDADE!', p.x, p.y - 40, '#fef08a', 15);
+
+      } else if (elem === 'WATER') {
+        // ❄️ ESPINHOS DE GELO NO CHÃO + CURA DE CHI
+        audio.playWater(true);
+        const healAmount = 14 + state.blessings.waterHealBonus;
+        p.hp = Math.min(p.maxHp, p.hp + healAmount);
+        spawnParticles(p.x, p.y, '#38bdf8', 20, 1.1);
+        addFloatingText(`Cura +${healAmount} Chi!`, p.x, p.y - 42, '#7dd3fc', 15);
+
+        for (let s = 1; s <= 5; s++) {
+          const sx = p.x + p.facing * (s * 68);
+          if (sx > 25 && sx < WORLD_W - 25) {
+            state.iceSpikes.push({
+              x: sx,
+              y: FLOOR_Y,
+              delay: s * 0.06,
+              height: 0,
+              maxHeight: 62,
+              life: 0.95,
+              damagedIds: new Set()
+            });
+          }
+        }
+        updateHUD();
+
+      } else if (elem === 'EARTH') {
+        // ⛰️ PILAR TECTÔNICO PROTETOR (Pode ser golpeado com Terra para arremessar!)
+        audio.playEarth();
+        state.screenShake = 7;
+        const wallX = Math.max(55, Math.min(WORLD_W - 55, p.x + p.facing * 62));
+        if (state.earthWalls.length >= 2) {
+          state.earthWalls.shift();
+        }
+        const wallHp = Math.round(110 * state.blessings.earthWallHpMult);
+        state.earthWalls.push({
+          x: wallX,
+          y: FLOOR_Y,
+          w: 28,
+          h: 0,
+          targetH: 88,
+          hp: wallHp,
+          life: 6.5
+        });
+        spawnParticles(wallX, FLOOR_Y, '#34d399', 16, 1.0);
+        addFloatingText('PILAR TECTÔNICO!', wallX, FLOOR_Y - 96, '#34d399', 14);
+
+      } else if (elem === 'FIRE') {
+        // ⚡ GERAÇÃO DE RELÂMPAGO EM CADEIA
+        audio.playLightning();
+        state.screenShake = 9;
+        fireChainLightning(p.x + p.facing * 24, p.y - 8, p.facing);
+      }
+    }
+
+    function fireChainLightning(startX, startY, facing) {
+      const maxChains = state.blessings.lightningChains;
+      const baseDmg = Math.round(52 * state.blessings.fireDamageMult);
+
+      // Ordena inimigos à frente do herói por proximidade
+      const candidates = state.enemies
+        .filter((e) => !e.dead && Math.sign(e.x - startX) === facing && Math.abs(e.x - startX) < 680)
+        .sort((a, b) => Math.abs(a.x - startX) - Math.abs(b.x - startX));
+
+      const points = [{ x: startX, y: startY }];
+      let curX = startX;
+      let curY = startY;
+      const hitSet = new Set();
+
+      for (let c = 0; c < maxChains; c++) {
+        // Procura o próximo inimigo mais próximo do ponto atual
+        let nextTarget = null;
+        let bestDist = 280;
+        const pool = c === 0 ? candidates : state.enemies;
+
+        for (const e of pool) {
+          if (e.dead || hitSet.has(e)) continue;
+          const d = Math.hypot(e.x - curX, e.y - curY);
+          if (d < bestDist) {
+            bestDist = d;
+            nextTarget = e;
+          }
+        }
+
+        if (nextTarget) {
+          hitSet.add(nextTarget);
+          points.push({ x: nextTarget.x, y: nextTarget.y });
+          curX = nextTarget.x;
+          curY = nextTarget.y;
+          damageEnemy(nextTarget, baseDmg, 'LIGHTNING');
+        } else if (c === 0) {
+          // Dispara raio reto até o fim da tela se não houver alvo imediato
+          points.push({ x: Math.max(20, Math.min(WORLD_W - 20, startX + facing * 560)), y: startY });
+          break;
+        } else {
+          break;
+        }
+      }
+
+      state.lightningBolts.push({
+        points,
+        life: 0.28,
+        maxLife: 0.28
+      });
+    }
+
+    function spawnProjectile(x, y, vx, vy, element, isDespertarEmpowered) {
+      const meta = ELEMENTS[element];
+      let dmg = meta.damage;
+      if (element === 'EARTH') dmg *= state.blessings.earthDamageMult;
+      if (element === 'FIRE') dmg *= state.blessings.fireDamageMult;
+
+      state.projectiles.push({
+        x,
+        y,
+        vx,
+        vy,
+        element,
+        pierce: element === 'AIR', // Rajadas de Ar atravessam múltiplos alvos!
+        hitIds: new Set(),
+        radius: element === 'EARTH' ? 14 : (element === 'AIR' ? 17 : 11),
+        damage: Math.round(isDespertarEmpowered ? dmg * 1.4 : dmg),
+        knockback: meta.knockback,
+        life: 1.4,
+        rot: 0,
+        isDespertarEmpowered
+      });
+    }
+
+    const multiplicador = () => 1 + Math.min(10, Math.max(0, state.streak - 1)) * 0.1;
+
+    // Único caminho para derrotar um inimigo: golpe, combo em área ou queimadura.
+    function killEnemy(enemy, combo = false) {
+      if (enemy.dead) return;
+      enemy.dead = true;
+      state.kills++;
+      state.streak++;
+      state.streakTimer = 3;
+      state.score += Math.round((enemy.isBoss ? 1000 : combo ? 160 : 100) * multiplicador());
+      if (state.score > state.highScore) {
+        state.highScore = state.score;
+        salvarRecorde();
+      }
+      addDespertarCharge(enemy.isBoss ? 50 : 14);
+      state.player.hp = Math.min(state.player.maxHp, state.player.hp + (enemy.isBoss ? 30 : 4));
+
+      state.ghosts.push({ e: { ...enemy, hitFlash: 1, burnTimer: 0, frozenTimer: 0, wetStacks: 0, telegraphTimer: 0 }, t: 0.45 });
+      spawnParticles(enemy.x, enemy.y, enemy.type === 'DARK_SPIRIT' ? '#b07cff' : '#ff9a55', enemy.isBoss ? 45 : 16, enemy.isBoss ? 1.8 : 1.2);
+      anel(enemy.x, enemy.y, '#fff1d6', enemy.isBoss ? 190 : 62, enemy.isBoss ? 0.6 : 0.35);
+      const esferas = enemy.isBoss ? 3 : Math.random() < 0.18 ? 1 : 0;
+      for (let i = 0; i < esferas; i++) state.orbs.push({ x: Math.max(30, Math.min(WORLD_W - 30, enemy.x + (i - 1) * 30)), y: enemy.y, vy: -180, life: 9 });
+      if (enemy.isBoss) {
+        state.screenShake = 16;
+        state.hitStopTimer = 0.12;
+        addFloatingText('CHEFE DERROTADO!', enemy.x, enemy.y - 50, '#fde047', 22);
+      }
+      updateHUD();
+    }
+
+    function damageEnemy(enemy, amount, sourceElement) {
+      if (enemy.dead) return;
+      let finalDamage = amount;
+      let comboTriggered = false;
+      const comboMult = state.blessings.comboDamageMult;
+
+      // COMBO 1: Congelado + Terra = ESTILHAÇAR!
+      if (enemy.frozenTimer > 0 && sourceElement === 'EARTH') {
+        finalDamage = Math.round(amount * 2.35 * comboMult);
+        enemy.frozenTimer = 0;
+        enemy.wetStacks = 0;
+        comboTriggered = true;
+        audio.playComboCrit();
+        state.screenShake = Math.max(state.screenShake, 10);
+        state.hitStopTimer = 0.035;
+        spawnParticles(enemy.x, enemy.y, '#bae6fd', 24, 1.5);
+        addFloatingText(`ESTILHAÇAR! -${finalDamage}`, enemy.x, enemy.y - 36, '#6ee7b7', 17);
+
+      // COMBO 2: Congelado/Molhado + Fogo = VAPORIZAR!
+      } else if ((enemy.frozenTimer > 0 || enemy.wetStacks > 0) && sourceElement === 'FIRE') {
+        finalDamage = Math.round(amount * 2.1 * comboMult);
+        enemy.frozenTimer = 0;
+        enemy.wetStacks = 0;
+        comboTriggered = true;
+        audio.playComboCrit();
+        state.screenShake = Math.max(state.screenShake, 8);
+        spawnParticles(enemy.x, enemy.y, '#f8fafc', 24, 1.4);
+        addFloatingText(`VAPORIZAR! -${finalDamage}`, enemy.x, enemy.y - 36, '#fde047', 17);
+
+      // COMBO 3: Queimando + Ar = TEMPESTADE DE FOGO!
+      } else if (enemy.burnTimer > 0 && sourceElement === 'AIR') {
+        finalDamage = Math.round(amount * 2.0 * comboMult);
+        comboTriggered = true;
+        audio.playComboCrit();
+        spawnParticles(enemy.x, enemy.y, '#fb923c', 24, 1.5);
+        addFloatingText(`TEMPESTADE DE FOGO! -${finalDamage}`, enemy.x, enemy.y - 36, '#fb923c', 16);
+        // Espalha queimadura em inimigos próximos
+        for (const other of state.enemies) {
+          if (other !== enemy && !other.dead && Math.hypot(other.x - enemy.x, other.y - enemy.y) < 140) {
+            other.burnTimer = 3.0;
+            other.hp -= Math.round(finalDamage * 0.45);
+            if (other.hp <= 0) killEnemy(other, true);
+          }
+        }
+
+      // COMBO 4: Congelado/Molhado + Relâmpago = SOBRECARGA!
+      } else if ((enemy.frozenTimer > 0 || enemy.wetStacks > 0) && sourceElement === 'LIGHTNING') {
+        finalDamage = Math.round(amount * 2.25 * comboMult);
+        enemy.frozenTimer = 0;
+        enemy.wetStacks = 0;
+        comboTriggered = true;
+        audio.playComboCrit();
+        state.screenShake = Math.max(state.screenShake, 10);
+        spawnParticles(enemy.x, enemy.y, '#38bdf8', 24, 1.5);
+        addFloatingText(`SOBRECARGA! -${finalDamage}`, enemy.x, enemy.y - 36, '#38bdf8', 17);
+
+      } else {
+        const dmgColor = sourceElement === 'LIGHTNING' ? '#fde047' : (ELEMENTS[sourceElement]?.color || '#38bdf8');
+        addFloatingText(`-${Math.round(finalDamage)}`, enemy.x, enemy.y - 24, dmgColor, 14);
+      }
+
+      if (comboTriggered) {
+        addDespertarCharge(16);
+        state.score += 80;
+        if (state.blessings.comboHeal > 0) {
+          state.player.hp = Math.min(state.player.maxHp, state.player.hp + state.blessings.comboHeal);
+        }
+      }
+
+      // Aplicação de estados elementais
+      if (sourceElement === 'WATER') {
+        enemy.wetStacks = (enemy.wetStacks || 0) + 1;
+        if (enemy.wetStacks >= 2 || enemy.isBoss) {
+          enemy.frozenTimer = enemy.isBoss ? 1.8 : 3.4;
+          enemy.wetStacks = 0;
+          addFloatingText('CONGELADO!', enemy.x, enemy.y - 38, '#7dd3fc', 13);
+        } else {
+          addFloatingText('Molhado', enemy.x, enemy.y - 34, '#38bdf8', 12);
+        }
+        spawnParticles(enemy.x, enemy.y, '#38bdf8', 10, 0.8);
+      } else if (sourceElement === 'FIRE') {
+        enemy.burnTimer = 2.8;
+        spawnParticles(enemy.x, enemy.y, state.blessings.blueFire ? '#38bdf8' : '#fb923c', 10, 0.9);
+      } else if (sourceElement === 'AIR') {
+        spawnParticles(enemy.x, enemy.y, '#fef08a', 10, 1.0);
+      } else if (sourceElement === 'EARTH') {
+        spawnParticles(enemy.x, enemy.y, '#a8a29e', 12, 1.0);
+      }
+
+      enemy.hp -= finalDamage;
+      enemy.hitFlash = 0.14;
+
+      if (comboTriggered) anel(enemy.x, enemy.y, '#ffffff', 70);
+      if (enemy.hp <= 0) killEnemy(enemy, comboTriggered);
+    }
+
+    function damagePlayer(amount) {
+      const p = state.player;
+      if (p.invulnTimer > 0 || p.dashTimer > 0 || p.despertarActive) return;
+
+      p.hp = Math.max(0, p.hp - amount);
+      p.invulnTimer = 0.85;
+      state.screenShake = 9;
+      audio.playHit();
+      spawnParticles(p.x, p.y, '#ef4444', 14, 1.0);
+      addFloatingText(`-${amount} Chi`, p.x, p.y - 30, '#f87171', 15);
+      updateHUD();
+
+      if (p.hp <= 0) {
+        triggerGameOver();
+      }
+    }
+
+    function triggerGameOver() {
+      state.pointer.down = false;
+      state.running = false;
+      state.gameOver = true;
+      updateHUD();
+      document.getElementById('stat-wave').textContent = state.wave;
+      document.getElementById('stat-kills').textContent = state.kills;
+      document.getElementById('stat-score').textContent = state.score;
+      document.getElementById('stat-highscore').textContent = state.highScore;
+      dom.screenGameOver.hidden = false;
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. ATUALIZAÇÃO DE FÍSICA, HABILIDADES E IA (UPDATE LOOP)
+    // --------------------------------------------------------------------------
+    function update(dt) {
+      if (state.paused) return;
+      state.time += dt;
+      atualizarEfeitos(dt);
+      if (!jogando()) return;
+
+      if (state.hitStopTimer > 0) {
+        state.hitStopTimer -= dt;
+        return;
+      }
+
+      if (state.streakTimer > 0 && (state.streakTimer -= dt) <= 0) state.streak = 0;
+      if (state.waveBannerTimer > 0) state.waveBannerTimer = Math.max(0, state.waveBannerTimer - dt);
+
+      const p = state.player;
+
+      if (p.attackCooldown > 0) p.attackCooldown -= dt;
+      if (p.bendAnimTimer > 0) p.bendAnimTimer -= dt;
+      if (p.invulnTimer > 0) p.invulnTimer -= dt;
+      if (p.speedBoostTimer > 0) p.speedBoostTimer -= dt;
+      if (p.coyote > 0) p.coyote -= dt;
+      if (p.jumpBuffer > 0) p.jumpBuffer -= dt;
+      if (p.dashCooldown > 0) p.dashCooldown -= dt;
+      if (p.dashTimer > 0) p.dashTimer -= dt;
+
+      // Atualiza cooldowns das técnicas especiais
+      for (const ek of ['AIR', 'WATER', 'EARTH', 'FIRE']) {
+        if (p.specialCooldowns[ek] > 0) {
+          p.specialCooldowns[ek] = Math.max(0, p.specialCooldowns[ek] - dt);
+        }
+      }
+
+      // Estado Desperto
+      if (p.despertarActive) {
+        p.despertarTimer -= dt;
+        const targetFloatY = 305 + Math.sin(state.time * 4) * 18;
+        p.y += (targetFloatY - p.y) * Math.min(1, dt * 6);
+        p.vy = 0;
+
+        if (p.despertarTimer <= 0) {
+          p.despertarActive = false;
+          p.despertarTimer = 0;
+        }
+      }
+      updateHUD();
+
+      // Movimento Horizontal
+      const moveLeft = state.keys['ArrowLeft'] || state.keys['KeyA'] || state.keys['TouchLeft'];
+      const moveRight = state.keys['ArrowRight'] || state.keys['KeyD'] || state.keys['TouchRight'];
+
+      let baseSpeed = p.despertarActive ? 400 : (p.element === 'AIR' ? 355 : 285);
+      baseSpeed *= state.blessings.moveSpeedMult;
+      if (p.speedBoostTimer > 0) baseSpeed *= 1.28;
+
+      if (moveLeft && !moveRight) {
+        p.vx = -baseSpeed;
+        p.facing = -1;
+      } else if (moveRight && !moveLeft) {
+        p.vx = baseSpeed;
+        p.facing = 1;
+      } else {
+        p.vx *= Math.pow(0.001, dt);
+      }
+
+      if (p.dashTimer > 0) p.vx = p.facing * 860;
+      p.x += p.vx * dt;
+      p.x = Math.max(p.radius + 16, Math.min(WORLD_W - p.radius - 16, p.x));
+
+      // Gravidade, Plataformas e Planador de Ar
+      p.gliding = false;
+      if (!p.despertarActive) {
+        const prevY = p.y, noChao = p.onGround, queda = p.vy;
+        const holdingJump = state.keys['Space'] || state.keys['KeyW'] || state.keys['ArrowUp'] || state.keys['TouchJump'];
+
+        if (p.dashTimer > 0) p.vy = 0;
+        // Se estiver caindo com Ar selecionado e segurando Pular -> Abre o Planador!
+        if (!p.onGround && p.vy > 0 && p.element === 'AIR' && holdingJump) {
+          p.gliding = true;
+          p.vy += GRAVITY * 0.18 * dt;
+          p.vy = Math.min(p.vy, 115);
+        } else if (p.dashTimer <= 0) {
+          p.vy += GRAVITY * dt;
+        }
+
+        p.y += p.vy * dt;
+        p.onGround = false;
+
+        if (p.vy >= 0) {
+          for (const plat of state.platforms) {
+            const wasAbove = prevY + p.radius <= plat.y + 6;
+            const nowAtOrBelow = p.y + p.radius >= plat.y && p.y + p.radius <= plat.y + plat.h + 14;
+            const withinX = p.x >= plat.x - 8 && p.x <= plat.x + plat.w + 8;
+
+            if (wasAbove && nowAtOrBelow && withinX && !state.keys['ArrowDown'] && !state.keys['KeyS']) {
+              p.y = plat.y - p.radius;
+              p.vy = 0;
+              p.onGround = true;
+              p.jumpsUsed = 0;
+            }
+          }
+        }
+
+        if (p.y + p.radius >= FLOOR_Y) {
+          p.y = FLOOR_Y - p.radius;
+          p.vy = 0;
+          p.onGround = true;
+          p.jumpsUsed = 0;
+        }
+        if (noChao && !p.onGround && queda >= 0) p.coyote = 0.09;
+        if (!noChao && p.onGround) {
+          if (queda > 330) { p.squash = 1; poeira(p.x, p.y + p.radius, 7); }
+          if (p.jumpBuffer > 0) { p.jumpBuffer = 0; handleJump(); }
+        }
+      } else {
+        if (state.keys['ArrowUp'] || state.keys['KeyW']) p.y = Math.max(90, p.y - 240 * dt);
+        if (state.keys['ArrowDown'] || state.keys['KeyS']) p.y = Math.min(FLOOR_Y - p.radius - 20, p.y + 240 * dt);
+      }
+
+      if (state.keys['KeyJ'] || state.keys['KeyZ'] || state.keys['TouchAttack']) {
+        performElementalBending(p.x + p.facing * 220, p.y - 10);
+      } else if (state.pointer.down) {
+        performElementalBending(state.pointer.x, state.pointer.y);
+      }
+
+      // Atualiza Tornados de Ar
+      for (let i = state.tornadoes.length - 1; i >= 0; i--) {
+        const t = state.tornadoes[i];
+        t.x += t.vx * dt;
+        t.life -= dt;
+        t.tickTimer -= dt;
+
+        for (const enemy of state.enemies) {
+          if (enemy.dead) continue;
+          if (Math.abs(enemy.x - t.x) < t.radius && enemy.y > t.y - t.height) {
+            enemy.x += (t.x - enemy.x) * Math.min(1, dt * 6);
+            if (!enemy.isBoss) enemy.vy = -220;
+            if (t.tickTimer <= 0) {
+              damageEnemy(enemy, 14, 'AIR');
+            }
+          }
+        }
+        if (t.tickTimer <= 0) t.tickTimer = 0.35;
+        if (t.life <= 0 || t.x < 20 || t.x > WORLD_W - 20) {
+          state.tornadoes.splice(i, 1);
+        }
+      }
+
+      // Atualiza Espinhos de Gelo
+      for (let i = state.iceSpikes.length - 1; i >= 0; i--) {
+        const sp = state.iceSpikes[i];
+        if (sp.delay > 0) {
+          sp.delay -= dt;
+          continue;
+        }
+        sp.life -= dt;
+        sp.height += (sp.maxHeight - sp.height) * Math.min(1, dt * 18);
+
+        for (const enemy of state.enemies) {
+          if (enemy.dead || sp.damagedIds.has(enemy)) continue;
+          if (Math.abs(enemy.x - sp.x) < 28 && enemy.y + enemy.radius > sp.y - sp.height) {
+            sp.damagedIds.add(enemy);
+            enemy.wetStacks = 2;
+            damageEnemy(enemy, 32, 'WATER');
+          }
+        }
+        if (sp.life <= 0) {
+          spawnParticles(sp.x, sp.y - 20, '#bae6fd', 6, 0.6);
+          state.iceSpikes.splice(i, 1);
+        }
+      }
+
+      // Atualiza Relâmpagos em Cadeia
+      for (let i = state.lightningBolts.length - 1; i >= 0; i--) {
+        state.lightningBolts[i].life -= dt;
+        if (state.lightningBolts[i].life <= 0) state.lightningBolts.splice(i, 1);
+      }
+
+      // Atualiza Pilares de Terra
+      for (let i = state.earthWalls.length - 1; i >= 0; i--) {
+        const w = state.earthWalls[i];
+        w.h += (w.targetH - w.h) * Math.min(1, dt * 16);
+        w.life -= dt;
+        if (w.life <= 0 || w.hp <= 0) {
+          spawnParticles(w.x, w.y - w.h / 2, '#78716c', 12, 0.8);
+          state.earthWalls.splice(i, 1);
+        }
+      }
+
+      // Atualiza Projéteis do herói
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const proj = state.projectiles[i];
+        proj.x += proj.vx * dt;
+        proj.y += proj.vy * dt;
+        proj.rot += dt * 12;
+        proj.life -= dt;
+
+        if (proj.element === 'EARTH' && !proj.isLaunchedPillar) {
+          proj.vy += 320 * dt;
+        }
+
+        if (Math.random() < 0.55 && state.particles.length < MAX_PARTICULAS) {
+          const pColor = (proj.element === 'FIRE' && state.blessings.blueFire)
+            ? '#38bdf8'
+            : ELEMENTS[proj.element].color;
+          state.particles.push({
+            x: proj.x,
+            y: proj.y,
+            vx: (Math.random() - 0.5) * 35,
+            vy: (Math.random() - 0.5) * 35,
+            radius: proj.radius * 0.42,
+            color: pColor,
+            life: 0.22,
+            maxLife: 0.22
+          });
+        }
+
+        let removeProj = false;
+        for (const enemy of state.enemies) {
+          if (enemy.dead || proj.hitIds.has(enemy)) continue;
+          const dist = Math.hypot(proj.x - enemy.x, proj.y - enemy.y);
+          if (dist < proj.radius + enemy.radius) {
+            proj.hitIds.add(enemy);
+            const pushDir = proj.vx >= 0 ? 1 : -1;
+
+            // Verifica escudo frontal do Guerreiro Escudeiro
+            const hitFrontShield = enemy.shielded && enemy.frozenTimer <= 0 && pushDir !== enemy.facing;
+            if (hitFrontShield && (proj.element === 'FIRE' || proj.element === 'WATER')) {
+              spawnParticles(proj.x, proj.y, '#94a3b8', 8, 0.7);
+              addFloatingText('Bloqueado!', enemy.x, enemy.y - 30, '#cbd5e1', 12);
+              removeProj = true;
+              break;
+            }
+
+            if (!enemy.isBoss) {
+              enemy.vx += pushDir * proj.knockback;
+              if (proj.element === 'AIR') enemy.vy = -135;
+            }
+
+            anel(proj.x, proj.y, corDo(proj.element), 30, 0.22);
+            damageEnemy(enemy, proj.damage, proj.element);
+            if (!proj.pierce && !proj.isLaunchedPillar) {
+              removeProj = true;
+              break;
+            }
+          }
+        }
+
+        if (removeProj || proj.life <= 0 || proj.y > FLOOR_Y + 12) {
+          state.projectiles.splice(i, 1);
+        }
+      }
+
+      // Gerenciamento de Ondas e Menu de Meditação Espiritual
+      if (state.waveEnemiesRemaining > 0) {
+        state.waveSpawnTimer -= dt;
+        if (state.waveSpawnTimer <= 0) {
+          spawnEnemy();
+          state.waveEnemiesRemaining--;
+          state.waveSpawnTimer = Math.max(0.85, 2.2 - state.wave * 0.11);
+        }
+      } else if (state.enemies.length === 0) {
+        openSpiritUpgradeMenu();
+        return;
+      }
+
+      // Atualiza Inimigos e Chefes
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        if (e.dead) {
+          state.enemies.splice(i, 1);
+          continue;
+        }
+
+        if (e.hitFlash > 0) e.hitFlash -= dt;
+
+        // Queimadura contínua
+        if (e.burnTimer > 0) {
+          e.burnTimer -= dt;
+          const burnDps = state.blessings.blueFire ? 18 : 12;
+          e.hp -= burnDps * dt;
+          if (Math.random() < 0.25) {
+            spawnParticles(e.x, e.y - 10, state.blessings.blueFire ? '#38bdf8' : '#fb923c', 1, 0.4);
+          }
+          if (e.hp <= 0) {
+            killEnemy(e);
+            continue;
+          }
+        }
+
+        const speedMult = e.frozenTimer > 0 ? 0.2 : 1.0;
+        if (e.frozenTimer > 0) e.frozenTimer -= dt;
+
+        const dx = p.x - e.x;
+        const dy = p.y - e.y;
+        const distToPlayer = Math.max(1, Math.hypot(dx, dy));
+        const dirToPlayer = dx >= 0 ? 1 : -1;
+        if (e.shielded) e.facing = dirToPlayer;
+        if (e.isBoss && !e.furia && e.hp < e.maxHp / 2) {
+          e.furia = true;
+          state.screenShake = 12;
+          anel(e.x, e.y, '#ffffff', 220, 0.6);
+          addFloatingText('FÚRIA!', e.x, e.y - 60, '#ffb36b', 22);
+        }
+
+        e.vx *= Math.pow(0.01, dt);
+
+        if (e.type === 'DARK_SPIRIT') {
+          e.bobPhase += dt * 4;
+          const desiredVx = (dx / distToPlayer) * e.speed * speedMult;
+          const desiredVy = (dy / distToPlayer) * e.speed * 0.85 * speedMult + Math.sin(e.bobPhase) * 35;
+          e.x += (e.vx + desiredVx) * dt;
+          e.y += (e.vy + desiredVy) * dt;
+        } else {
+          const stopDist = (e.type === 'FIRE_MAGE' || e.type === 'LIGHTNING_ELITE') ? 290 : (e.isBoss ? 220 : 34);
+          if (Math.abs(dx) > stopDist) {
+            e.x += (e.vx + dirToPlayer * e.speed * speedMult) * dt;
+          } else {
+            e.x += e.vx * dt;
+          }
+
+          const corpoACorpo = e.type === 'FIRE_SOLDIER' || e.type === 'SHIELD_WARRIOR', peAntes = e.y + e.radius;
+          e.vy += GRAVITY * dt;
+          e.y += e.vy * dt;
+          e.noChao = e.y + e.radius >= FLOOR_Y;
+          // Soldados e escudeiros seguem o jogador pelas plataformas; antes, lá em cima ninguém o alcançava.
+          if (corpoACorpo) {
+            if (e.vy >= 0 && dy < 60) for (const pl of state.platforms) {
+              if (peAntes <= pl.y + 1 && e.y + e.radius >= pl.y && e.x > pl.x - 8 && e.x < pl.x + pl.w + 8) { e.y = pl.y - e.radius; e.vy = 0; e.noChao = true; }
+            }
+            e.jumpTimer = (e.jumpTimer ?? 0.6 + Math.random()) - dt * speedMult;
+            if (e.noChao && e.jumpTimer <= 0 && e.frozenTimer <= 0 && dy < -70 && Math.abs(dx) < 190) {
+              e.vy = dy < -150 ? -815 : -640; // alcança a plataforma central a partir do chão
+              e.y = Math.min(e.y, FLOOR_Y - e.radius - 1); // sai do chão antes da checagem de piso abaixo
+              e.noChao = false;
+              e.jumpTimer = 1.1 + Math.random() * 0.8;
+            }
+          }
+          if (e.y + e.radius >= FLOOR_Y) {
+            e.y = FLOOR_Y - e.radius;
+            e.vy = 0;
+          }
+        }
+
+        // Colisão com Pilares de Terra
+        for (const wall of state.earthWalls) {
+          if (Math.abs(e.x - wall.x) < e.radius + wall.w * 0.5 && e.y + e.radius > wall.y - wall.h) {
+            e.x = wall.x + (e.x < wall.x ? -(e.radius + wall.w * 0.5) : (e.radius + wall.w * 0.5));
+            wall.hp -= (e.isBoss ? 40 : 20) * dt;
+          }
+        }
+
+        // Comportamento de ataque específico por tipo
+        e.attackCooldown -= dt * speedMult;
+
+        if (e.isBoss) {
+          e.specialBossTimer -= dt * speedMult;
+          if (e.specialBossTimer <= 0) {
+            e.specialBossTimer = e.isDama ? 3.0 : 3.8;
+            // Leque de 3 chamas / relâmpagos do Chefe
+            const baseAng = Math.atan2(dy, dx);
+            // Em fúria, também solta duas ondas rasteiras: pule por cima ou bloqueie com um pilar.
+            if (e.furia) {
+              state.screenShake = Math.max(state.screenShake, 8);
+              for (const s of [-1, 1]) state.enemyProjectiles.push({ x: e.x + s * 30, y: FLOOR_Y - 14, vx: s * 320, vy: 0, radius: 13, isBlue: e.isDama, onda: true, damage: 14, life: 2.6 });
+            }
+            [-0.22, 0, 0.22].forEach((offset) => {
+              const a = baseAng + offset;
+              state.enemyProjectiles.push({
+                x: e.x + dirToPlayer * 24,
+                y: e.y - 10,
+                vx: Math.cos(a) * (e.isDama ? 440 : 370),
+                vy: Math.sin(a) * (e.isDama ? 440 : 370),
+                radius: 11,
+                isBlue: e.isDama,
+                damage: 15,
+                life: 2.5
+              });
+            });
+          } else if (e.attackCooldown <= 0) {
+            e.attackCooldown = 1.4;
+            const aimLen = Math.max(1, Math.hypot(dx, dy));
+            state.enemyProjectiles.push({
+              x: e.x + dirToPlayer * 22,
+              y: e.y - 8,
+              vx: (dx / aimLen) * 400,
+              vy: (dy / aimLen) * 400,
+              radius: 10,
+              isBlue: e.isDama,
+              damage: 13,
+              life: 2.3
+            });
+          }
+        } else if (e.type === 'LIGHTNING_ELITE') {
+          if (e.telegraphTimer > 0) {
+            e.telegraphTimer -= dt;
+            if (e.telegraphTimer <= 0) {
+              // Dispara raio rápido na direção marcada
+              state.enemyProjectiles.push({
+                x: e.x,
+                y: e.y - 8,
+                vx: Math.cos(e.aimAngle) * 690,
+                vy: Math.sin(e.aimAngle) * 690,
+                radius: 8,
+                isBlue: true,
+                raio: true,
+                damage: 16,
+                life: 1.6
+              });
+              e.attackCooldown = 2.6;
+            }
+          } else if (distToPlayer < 520 && e.attackCooldown <= 0) {
+            e.telegraphTimer = 0.65;
+            e.aimAngle = Math.atan2(dy, dx);
+          }
+        } else if (e.type === 'FIRE_MAGE' && distToPlayer < 470 && e.attackCooldown <= 0) {
+          e.attackCooldown = Math.max(1.2, 2.3 - state.wave * 0.08);
+          const aimLen = Math.max(1, Math.hypot(dx, dy));
+          state.enemyProjectiles.push({
+            x: e.x + dirToPlayer * 18,
+            y: e.y - 6,
+            vx: (dx / aimLen) * 365,
+            vy: (dy / aimLen) * 365,
+            radius: 9,
+            damage: 12,
+            life: 2.2
+          });
+        } else if (distToPlayer < e.radius + p.radius + 6 && e.attackCooldown <= 0) {
+          e.attackCooldown = 1.0;
+          damagePlayer(e.type === 'DARK_SPIRIT' ? 14 : 10);
+        }
+      }
+
+      // Atualiza Projéteis Inimigos
+      for (let i = state.enemyProjectiles.length - 1; i >= 0; i--) {
+        const ep = state.enemyProjectiles[i];
+        ep.x += ep.vx * dt;
+        ep.y += ep.vy * dt;
+        ep.life -= dt;
+
+        let blocked = false;
+        for (const wall of state.earthWalls) {
+          if (
+            Math.abs(ep.x - wall.x) < ep.radius + wall.w * 0.6 &&
+            ep.y >= wall.y - wall.h &&
+            ep.y <= wall.y
+          ) {
+            wall.hp -= 22;
+            spawnParticles(ep.x, ep.y, '#a8a29e', 10, 0.8);
+            addFloatingText('Bloqueado!', wall.x, wall.y - wall.h - 10, '#34d399', 12);
+            blocked = true;
+            break;
+          }
+        }
+
+        if (blocked) {
+          state.enemyProjectiles.splice(i, 1);
+          continue;
+        }
+
+        if (Math.hypot(ep.x - p.x, ep.y - p.y) < ep.radius + p.radius) {
+          if (p.dashTimer > 0) continue; // a esquiva atravessa o projétil
+          damagePlayer(ep.damage);
+          state.enemyProjectiles.splice(i, 1);
+          if (state.gameOver) return;
+          continue;
+        }
+
+        if (ep.life <= 0 || ep.y > FLOOR_Y) {
+          state.enemyProjectiles.splice(i, 1);
+        }
+      }
+
+      // Esferas de Chi deixadas pelos inimigos
+      for (const o of state.orbs) {
+        o.life -= dt;
+        const d = Math.hypot(p.x - o.x, p.y - o.y);
+        if (d < 95) { o.x += ((p.x - o.x) / d) * 330 * dt; o.y += ((p.y - o.y) / d) * 330 * dt; }
+        else { o.vy = Math.min(420, o.vy + 700 * dt); o.y = Math.min(FLOOR_Y - 14, o.y + o.vy * dt); }
+        if (d < p.radius + 10) {
+          o.life = 0;
+          p.hp = Math.min(p.maxHp, p.hp + 10);
+          addFloatingText('+10 Chi', p.x, p.y - 34, '#8ff0b4', 14);
+          anel(p.x, p.y, '#8ff0b4', 40);
+        }
+      }
+      state.orbs = state.orbs.filter((o) => o.life > 0);
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. RENDERIZAÇÃO (CANVAS 2D)
+    // O cenário é pintado uma vez por tema em camadas fora da tela; a cada quadro
+    // só se copiam as camadas e se desenha o que se move. Brilhos são imagens
+    // prontas somadas à cena, porque shadowBlur por objeto derruba o desempenho.
+    // --------------------------------------------------------------------------
+    const TAU = Math.PI * 2;
+    const MARGEM = 60; // sobra lateral das camadas, usada pela paralaxe
+    const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Um tema a cada três ondas: muda depois de cada chefe.
+    const TEMAS = [
+      { ceu: ['#1d1f52', '#6a3b7f', '#e06a5c', '#ffbf78'], astro: '#ffeec2', raio: 50, longe: '#8a5580', meio: '#573a6e', perto: '#33264f', nevoa: '#ff9f70', folha: ['#c94f4a', '#ee7d52', '#ffb066'], petala: '#ffb489', estrelas: 60, luz: '#ffb27a', pedra: ['#8d7590', '#54426a', '#271d3a'], relva: ['#d08a4e', '#8f5a48'] },
+      { ceu: ['#060a24', '#16245c', '#31559a', '#7fb0d6'], astro: '#eef7ff', raio: 42, longe: '#34508a', meio: '#223566', perto: '#141f44', nevoa: '#7ab2dc', folha: ['#1f5a70', '#2f8791', '#66bfb4'], petala: '#c9ecff', estrelas: 220, luz: '#a9d4ff', pedra: ['#6f86b0', '#3b4c7a', '#161f3e'], relva: ['#4aa39b', '#2b6474'] },
+      { ceu: ['#3d74ad', '#86bcd2', '#f6d9b6', '#fff0d2'], astro: '#fffbe8', raio: 46, longe: '#a3b7cc', meio: '#6f8fac', perto: '#41607f', nevoa: '#fff0d6', folha: ['#d9718f', '#f29fb5', '#ffd0dc'], petala: '#ffc3d3', estrelas: 0, luz: '#fff0c8', pedra: ['#b9b3a8', '#7f7f88', '#3f4659'], relva: ['#8fbf6a', '#4f8a5e'] }
+    ];
+    const temaAtual = () => Math.floor((state.wave - 1) / 3) % TEMAS.length;
+
+    const sorteador = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
+    const vert = (g, y0, y1, ...cores) => { const d = g.createLinearGradient(0, y0, 0, y1); cores.forEach((c, i) => d.addColorStop(i / (cores.length - 1), c)); return d; };
+
+    const brilhos = new Map();
+    function brilho(x, y, r, cor, alfa = 1) {
+      let s = brilhos.get(cor);
+      if (!s) {
+        s = document.createElement('canvas');
+        s.width = s.height = 64;
+        const g = s.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        d.addColorStop(0, rgba(cor, 1)); d.addColorStop(0.35, rgba(cor, 0.42)); d.addColorStop(1, rgba(cor, 0));
+        g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+        brilhos.set(cor, s);
+      }
+      const op = ctx.globalCompositeOperation, a = ctx.globalAlpha;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a * Math.max(0, Math.min(1, alfa));
+      ctx.drawImage(s, x - r, y - r, r * 2, r * 2);
+      ctx.globalCompositeOperation = op;
+      ctx.globalAlpha = a;
+    }
+
+    // ---------- Cenário ----------
+    let camadas = null;
+    function pintarCamadas(indice) {
+      const t = TEMAS[indice], esc = Math.min(2, Math.max(1, canvas.width / WORLD_W));
+      const nova = (pinta) => {
+        const c = document.createElement('canvas');
+        c.width = Math.ceil((WORLD_W + MARGEM * 2) * esc); c.height = Math.ceil(WORLD_H * esc);
+        const g = c.getContext('2d');
+        g.scale(esc, esc); g.translate(MARGEM, 0);
+        pinta(g);
+        return c;
+      };
+      const x0 = -MARGEM, larg = WORLD_W + MARGEM * 2;
+
+      const serra = (g, s, base, alt, passo, cor, corBase) => {
+        const r = sorteador(s), pts = [];
+        for (let x = x0 - passo; x <= WORLD_W + MARGEM + passo; x += passo * (0.6 + r() * 0.8)) pts.push([x, base - alt * (0.25 + 0.75 * r())]);
+        const traco = () => { g.beginPath(); g.moveTo(pts[0][0], WORLD_H); for (const [x, y] of pts) g.lineTo(x, y); g.lineTo(pts[pts.length - 1][0], WORLD_H); g.closePath(); };
+        traco(); g.fillStyle = vert(g, base - alt, FLOOR_Y, cor, corBase); g.fill();
+        // Face iluminada: do cume para o lado do astro.
+        g.save(); traco(); g.clip(); g.fillStyle = rgba(t.luz, 0.2);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const [x, y] = pts[i];
+          if (y > pts[i - 1][1] || y > pts[i + 1][1]) continue;
+          const lado = x < 330 ? 1 : -1, h = alt * 0.8;
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + lado * h * 0.7, y + h); g.lineTo(x + lado * h * 0.28, y + h * 0.75); g.lineTo(x + lado * h * 0.2, y + h * 0.5); g.lineTo(x - lado * 3, y + h * 0.35); g.closePath(); g.fill();
+        }
+        g.restore();
+      };
+      const pagode = (g, x, base, e, andares, corpo, telhado) => {
+        let y = base;
+        for (let i = 0; i < andares; i++) {
+          const l = (46 - i * 7) * e, h = 24 * e;
+          g.fillStyle = corpo; g.fillRect(x - l / 2, y - h, l, h);
+          g.fillStyle = '#ffe2a0';
+          for (let k = -1; k <= 1; k++) g.fillRect(x + k * l * 0.3 - 2.5 * e, y - h * 0.72, 5 * e, h * 0.46);
+          y -= h;
+          const a = l * 0.86;
+          g.fillStyle = telhado;
+          g.beginPath(); g.moveTo(x - a, y - 3 * e); g.quadraticCurveTo(x - l * 0.45, y - 2 * e, x - l * 0.28, y - 14 * e); g.lineTo(x + l * 0.28, y - 14 * e); g.quadraticCurveTo(x + l * 0.45, y - 2 * e, x + a, y - 3 * e); g.lineTo(x + l * 0.6, y + 4 * e); g.lineTo(x - l * 0.6, y + 4 * e); g.closePath(); g.fill();
+          g.strokeStyle = rgba(t.luz, 0.6); g.lineWidth = 1.2 * e;
+          g.beginPath(); g.moveTo(x - a, y - 3 * e); g.quadraticCurveTo(x - l * 0.45, y - 2 * e, x - l * 0.28, y - 14 * e); g.lineTo(x + l * 0.28, y - 14 * e); g.stroke();
+          y -= 12 * e;
+        }
+        g.strokeStyle = telhado; g.lineWidth = 3 * e; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 20 * e); g.stroke();
+      };
+      const nevoa = (g, y, h, a) => { g.fillStyle = vert(g, y, y + h, rgba(t.nevoa, 0), rgba(t.nevoa, a)); g.fillRect(x0, y, larg, h); };
+      const cascata = (g, x, y, l) => { g.fillStyle = vert(g, y, FLOOR_Y, 'rgba(240,250,255,.85)', 'rgba(220,240,255,.15)'); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y); g.lineTo(x + l * 1.5, FLOOR_Y); g.lineTo(x - l * 0.5, FLOOR_Y); g.fill(); };
+
+      const ceu = nova((g) => {
+        const r = sorteador(5 + indice);
+        g.fillStyle = vert(g, 0, FLOOR_Y, ...t.ceu); g.fillRect(x0, 0, larg, WORLD_H);
+        for (let i = 0; i < t.estrelas; i++) { g.fillStyle = `rgba(255,255,255,${0.25 + r() * 0.7})`; g.beginPath(); g.arc(x0 + r() * larg, r() * r() * 330, 0.5 + r() * 1.1, 0, TAU); g.fill(); }
+        const h = g.createRadialGradient(330, 150, t.raio * 0.8, 330, 150, 330);
+        h.addColorStop(0, rgba(t.astro, 0.6)); h.addColorStop(0.3, rgba(t.astro, 0.18)); h.addColorStop(1, rgba(t.astro, 0));
+        g.fillStyle = h; g.fillRect(x0, 0, larg, WORLD_H);
+        g.fillStyle = t.astro; g.beginPath(); g.arc(330, 150, t.raio, 0, TAU); g.fill();
+        if (indice === 1) { g.fillStyle = 'rgba(120,150,200,.22)'; for (const [x, y, q] of [[315, 138, 9], [345, 160, 12], [338, 130, 5], [318, 168, 6]]) { g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill(); } }
+        for (let i = 0; i < 9; i++) {
+          const x = x0 + r() * larg, y = 60 + r() * 190, l = 90 + r() * 150;
+          for (let k = 0; k < 7; k++) { g.fillStyle = rgba(t.astro, 0.05 + r() * 0.05); g.beginPath(); g.ellipse(x + (r() - 0.5) * l, y + (r() - 0.5) * 12, l * (0.2 + r() * 0.3), 5 + r() * 9, 0, 0, TAU); g.fill(); }
+        }
+      });
+      const longe = nova((g) => { serra(g, 21 + indice, 375, 190, 95, t.longe, t.nevoa); nevoa(g, 300, 190, 0.5); });
+      const meio = nova((g) => {
+        serra(g, 40 + indice, 440, 190, 120, t.meio, t.longe);
+        // Penhascos com o templo e a torre.
+        const rocha = (x, y, l) => { g.fillStyle = vert(g, y, FLOOR_Y, t.meio, t.longe); g.beginPath(); g.moveTo(x - l, y); g.lineTo(x + l, y); g.lineTo(x + l * 0.85, y + 60); g.lineTo(x + l * 1.15, FLOOR_Y); g.lineTo(x - l * 1.1, FLOOR_Y); g.lineTo(x - l * 0.8, y + 80); g.closePath(); g.fill(); g.fillStyle = rgba(t.luz, 0.35); g.fillRect(x - l, y, l * 2, 3); };
+        rocha(770, 262, 104); pagode(g, 770, 262, 1.25, 4, t.perto, t.perto); pagode(g, 706, 262, 0.72, 2, t.perto, t.perto); pagode(g, 836, 262, 0.72, 2, t.perto, t.perto);
+        cascata(g, 742, 266, 15);
+        rocha(150, 318, 52); pagode(g, 150, 318, 0.85, 3, t.perto, t.perto); cascata(g, 176, 322, 9);
+        nevoa(g, 330, 165, 0.55);
+      });
+      const perto = nova((g) => {
+        const r = sorteador(77 + indice);
+        // Quatro colunas; o símbolo de cada elemento é desenhado ao vivo por cima.
+        for (const { x } of COLUNAS) {
+          const d = g.createLinearGradient(x - 20, 0, x + 20, 0); d.addColorStop(0, t.pedra[1]); d.addColorStop(0.3, t.pedra[0]); d.addColorStop(1, t.pedra[2]);
+          g.fillStyle = d; g.fillRect(x - 17, 236, 34, FLOOR_Y - 236);
+          g.fillStyle = t.pedra[1]; g.fillRect(x - 25, 222, 50, 15); g.fillRect(x - 25, FLOOR_Y - 18, 50, 18);
+          g.fillStyle = rgba(t.luz, 0.55); g.fillRect(x - 25, 222, 50, 2.5);
+          g.strokeStyle = rgba(t.pedra[2], 0.55); g.lineWidth = 1.5;
+          for (let y = 310; y < FLOOR_Y - 20; y += 44) { g.beginPath(); g.moveTo(x - 17, y); g.lineTo(x + 17, y); g.stroke(); }
+          g.fillStyle = rgba('#0a0716', 0.4); g.beginPath(); g.arc(x, 270, 15, 0, TAU); g.fill();
+        }
+        const arvore = (x, lado) => {
+          g.strokeStyle = t.perto; g.lineCap = 'round';
+          const ramo = (ax, ay, bx, by, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2 + lado * 8, (ay + by) / 2, bx, by); g.stroke(); };
+          ramo(x, FLOOR_Y + 4, x + lado * 14, 372, 19); ramo(x + lado * 12, 400, x + lado * 74, 330, 9); ramo(x + lado * 13, 385, x - lado * 34, 312, 9);
+          t.folha.forEach((cor, camada) => {
+            g.fillStyle = cor;
+            for (let i = 0; i < 46 - camada * 9; i++) { const a = r() * TAU, d = Math.sqrt(r()); g.beginPath(); g.arc(x + lado * 18 + Math.cos(a) * d * 88, 312 - camada * 11 + Math.sin(a) * d * 40, 8 + r() * 11 - camada * 2, 0, TAU); g.fill(); }
+          });
+        };
+        arvore(-22, 1); arvore(WORLD_W + 22, -1);
+      });
+      const chao = nova((g) => {
+        const r = sorteador(9);
+        g.fillStyle = vert(g, FLOOR_Y, WORLD_H, t.pedra[1], t.pedra[2]); g.fillRect(x0, FLOOR_Y, larg, 90);
+        g.strokeStyle = rgba(t.pedra[2], 0.9); g.lineWidth = 2;
+        for (let l = 0; l < 3; l++) for (let x = x0 - (l % 2) * 34; x < WORLD_W + MARGEM; x += 68) { g.fillStyle = rgba(t.pedra[0], 0.05 + r() * 0.2); g.fillRect(x, FLOOR_Y + 15 + l * 22, 68, 22); g.strokeRect(x, FLOOR_Y + 15 + l * 22, 68, 22); }
+        g.fillStyle = vert(g, FLOOR_Y, FLOOR_Y + 15, t.pedra[0], t.pedra[1]); g.fillRect(x0, FLOOR_Y, larg, 15);
+        g.fillStyle = rgba(t.luz, 0.85); g.fillRect(x0, FLOOR_Y, larg, 2.5);
+        relva(g, r, x0, larg, FLOOR_Y + 1, 150);
+
+        for (const p of state.platforms) {
+          // Ilha flutuante: o topo é exatamente a linha de colisão.
+          const meioX = p.x + p.w / 2;
+          g.fillStyle = vert(g, p.y, p.y + 58, t.pedra[1], t.pedra[2]);
+          g.beginPath(); g.moveTo(p.x - 2, p.y + 9); g.lineTo(p.x + 22, p.y + 28); g.lineTo(p.x + 48, p.y + 32); g.lineTo(meioX - 22, p.y + 50); g.lineTo(meioX + 4, p.y + 58); g.lineTo(meioX + 34, p.y + 38); g.lineTo(p.x + p.w - 26, p.y + 30); g.lineTo(p.x + p.w + 2, p.y + 9); g.closePath(); g.fill();
+          g.fillStyle = rgba(t.pedra[0], 0.35); g.beginPath(); g.moveTo(p.x + 48, p.y + 12); g.lineTo(p.x + 74, p.y + 12); g.lineTo(meioX - 22, p.y + 50); g.lineTo(p.x + 48, p.y + 32); g.fill();
+          g.fillStyle = vert(g, p.y, p.y + 13, t.pedra[0], t.pedra[1]); g.beginPath(); g.roundRect(p.x - 5, p.y, p.w + 10, 13, 4); g.fill();
+          g.fillStyle = rgba(t.luz, 0.9); g.fillRect(p.x - 3, p.y, p.w + 6, 2.5);
+          relva(g, r, p.x, p.w, p.y + 1, 26);
+        }
+      });
+      function relva(g, r, x, l, y, n) {
+        g.lineCap = 'round'; g.lineWidth = 1.8;
+        for (let i = 0; i < n; i++) { const cx = x + r() * l, h = 3 + r() * 7; g.strokeStyle = t.relva[r() < 0.5 ? 0 : 1]; g.beginPath(); g.moveTo(cx, y); g.quadraticCurveTo(cx, y - h * 0.6, cx + (r() - 0.5) * 7, y - h); g.stroke(); }
+      }
+      const vinheta = nova((g) => { const d = g.createRadialGradient(500, 270, 300, 500, 270, 640); d.addColorStop(0, 'rgba(8,4,20,0)'); d.addColorStop(1, 'rgba(8,4,20,.62)'); g.fillStyle = d; g.fillRect(x0, 0, larg, WORLD_H); });
+      camadas = { indice, largura: canvas.width, ceu, longe, meio, perto, chao, vinheta };
+    }
+
+    const COLUNAS = [{ x: 95, e: 'AIR' }, { x: 345, e: 'WATER' }, { x: 655, e: 'EARTH' }, { x: 905, e: 'FIRE' }];
+    const ICONES = {
+      AIR: 'M3 8h11a3 3 0 1 0-3-3M3 12.500h15a3 3 0 1 1-3 3M3 17h7a2.300 2.300 0 1 1-2.300 2.300',
+      WATER: 'M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3zM8.800 15a3.200 3.200 0 0 0 3.200 3.200',
+      EARTH: 'M2.500 19.500l6.500-13 4.500 8 2.500-4 5.500 9zM9 6.500l1.800 7-2.300 2.500',
+      FIRE: 'M12.500 2.500c.500 4 5.500 6 5.500 11.500a6 6 0 0 1-12 0c0-2.600 1.400-4.200 2.500-5.200.2 1.600.9 2.500 1.900 2.900-.4-3.200.4-6.700 2.100-9.200zM12 20c-1.700 0-2.600-1.200-2.600-2.600 0-1.600 1.500-2.300 2.600-4 1.100 1.700 2.600 2.400 2.600 4S13.700 20 12 20z',
+      DESPERTAR: 'M12 2.500l2.600 6.900 6.900 2.600-6.900 2.600L12 21.500l-2.600-6.900L2.500 12l6.900-2.600z',
+      PAUSA: 'M8 5v14M16 5v14',
+      SOM: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',
+      MUDO: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5'
+    };
+    const icone = (el, nome) => { el.setAttribute('viewBox', '0 0 24 24'); el.innerHTML = `<path d="${ICONES[nome]}"/>`; };
+    const formas = Object.fromEntries(Object.entries(ICONES).map(([k, d]) => [k, new Path2D(d)]));
+
+    const petalas = Array.from({ length: poucoMovimento ? 0 : 26 }, () => ({ x: Math.random() * WORLD_W, y: Math.random() * WORLD_H, f: Math.random() * TAU, v: 14 + Math.random() * 22, t: 2 + Math.random() * 2.4 }));
+
+    const corDo = (e) => (e === 'FIRE' && state.blessings.blueFire ? '#5cc8ff' : ELEMENTS[e].color);
+    const CHAMA = ['#e5352b', '#ff8a2b', '#ffe27a'], CHAMA_AZUL = ['#1f5fe0', '#4fb8ff', '#eaf9ff'];
+
+    let mescla = 0; // transição visual do Estado Desperto
+    let quadroAnterior = 0;
+
+    // Se o aparelho não acompanha (média acima de 24 ms por quadro), reduz a resolução em etapas.
+    let qualidade = 1, somaMs = 0, quadros = 0;
+    function ajustarQualidade(ms) {
+      if (ms > 250 || ms <= 0) return; // troca de aba ou primeiro quadro
+      somaMs += ms;
+      if (++quadros < 90) return;
+      if (somaMs / quadros > 24 && qualidade > 0.5) { qualidade -= 0.25; resizeCanvas(); }
+      somaMs = quadros = 0;
+    }
+
+    function resizeCanvas() {
+      // O palco mantém 16:9 e ocupa o que sobra entre o HUD e os controles.
+      const paisagem = innerWidth > innerHeight, baixo = innerHeight <= 520;
+      const fora = document.getElementById('hud').offsetHeight + (baixo ? 12 : 26);
+      const larg = Math.floor(Math.min(innerWidth - (baixo ? 8 : 16), paisagem ? ((innerHeight - fora) * 16) / 9 : Infinity, 1180));
+      const caixa = document.getElementById('canvas-container');
+      caixa.style.width = `${larg}px`;
+      caixa.style.height = `${Math.round((larg * WORLD_H) / WORLD_W)}px`;
+      const dpr = Math.min(2, window.devicePixelRatio || 1) * qualidade;
+      canvas.width = Math.max(1, Math.round(larg * dpr));
+      canvas.height = Math.max(1, Math.round((canvas.width * WORLD_H) / WORLD_W));
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function render() {
+      const dtv = Math.min(0.05, Math.max(0, state.time - quadroAnterior));
+      quadroAnterior = state.time;
+      const indice = temaAtual(), t = TEMAS[indice], p = state.player;
+      if (!camadas || camadas.indice !== indice || camadas.largura !== canvas.width) pintarCamadas(indice);
+      mescla += ((p.despertarActive ? 1 : 0) - mescla) * Math.min(1, dtv * 5);
+
+      ctx.setTransform(canvas.width / WORLD_W, 0, 0, canvas.height / WORLD_H, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.save();
+      if (state.screenShake > 0 && !poucoMovimento) ctx.translate((Math.random() - 0.5) * state.screenShake, (Math.random() - 0.5) * state.screenShake);
+
+      // `topo`: acima dessa altura a camada é vazia, e copiá-la seria desperdício.
+      const camada = (c, k, topo = 0) => { const r = c.height / WORLD_H; ctx.drawImage(c, 0, topo * r, c.width, c.height - topo * r, -MARGEM + (WORLD_W / 2 - p.x) * k, topo, WORLD_W + MARGEM * 2, WORLD_H - topo); };
+      camada(camadas.ceu, 0.01);
+      camada(camadas.longe, 0.025, 180);
+      camada(camadas.meio, 0.05, 50);
+      drawCeuVivo(t);
+      camada(camadas.perto, 0, 200);
+      drawColunas();
+      if (mescla > 0.01) {
+        ctx.fillStyle = `rgba(6,40,110,${0.5 * mescla})`; ctx.fillRect(-20, -20, WORLD_W + 40, WORLD_H + 40);
+        drawRaios(p);
+      }
+      camada(camadas.chao, 0, 265);
+
+      for (const wall of state.earthWalls) drawEarthWall(wall, t);
+      for (const spike of state.iceSpikes) drawIceSpike(spike);
+      for (const o of state.orbs) drawOrbe(o);
+      for (const g of state.ghosts) { ctx.save(); ctx.globalAlpha = g.t / 0.45; ctx.translate(0, (0.45 - g.t) * -30); drawEnemy(g.e); ctx.restore(); }
+      for (const enemy of state.enemies) if (!enemy.dead) drawEnemy(enemy);
+      drawHeroi(p, dtv);
+      for (const tor of state.tornadoes) drawTornado(tor);
+      for (const proj of state.projectiles) drawElementalProjectile(proj);
+      for (const ep of state.enemyProjectiles) drawEnemyFireball(ep);
+      for (const bolt of state.lightningBolts) drawLightningBolt(bolt);
+      drawPetalas(t, dtv);
+      drawParticlesAndTexts();
+      ctx.restore();
+
+      ctx.drawImage(camadas.vinheta, -MARGEM, 0, WORLD_W + MARGEM * 2, WORLD_H);
+      if (state.running && p.hp / p.maxHp < 0.3) {
+        const d = ctx.createRadialGradient(500, 281, 280, 500, 281, 600);
+        d.addColorStop(0, 'rgba(220,20,40,0)'); d.addColorStop(1, `rgba(220,20,40,${0.4 + (poucoMovimento ? 0 : 0.14 * Math.sin(state.time * 6))})`);
+        ctx.fillStyle = d; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+      if (state.running) drawAvisos();
+    }
+
+    function drawCeuVivo(t) {
+      ctx.fillStyle = rgba(t.astro, 0.1);
+      for (let i = 0; i < 5; i++) {
+        const x = ((i * 260 + state.time * (7 + i)) % (WORLD_W + 320)) - 160, y = 205 + (i % 3) * 46;
+        for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(x + k * 36 - 54, y + (k % 2) * 6, 52, 11, 0, 0, TAU); ctx.fill(); }
+      }
+      // Pássaros
+      ctx.strokeStyle = rgba(t.perto, 0.75); ctx.lineWidth = 1.8;
+      for (let i = 0; i < 5; i++) {
+        const x = ((state.time * 22 + i * 26) % 1300) - 100, y = 118 + (i % 2) * 14 + i * 5, a = Math.sin(state.time * 7 + i) * 5;
+        ctx.beginPath(); ctx.moveTo(x - 8, y - a); ctx.quadraticCurveTo(x - 3, y - 2, x, y); ctx.quadraticCurveTo(x + 3, y - 2, x + 8, y - a); ctx.stroke();
+      }
+    }
+
+    function drawColunas() {
+      for (const c of COLUNAS) {
+        const ativo = state.player.element === c.e || state.player.despertarActive, cor = corDo(c.e);
+        if (ativo) brilho(c.x, 270, 48 + Math.sin(state.time * 3) * 4, cor, 0.8);
+        ctx.save(); ctx.translate(c.x - 10.2, 259.8); ctx.scale(0.85, 0.85);
+        ctx.strokeStyle = ativo ? '#ffffff' : rgba(ELEMENTS[c.e].color, 0.75); ctx.lineWidth = 2; ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.stroke(formas[c.e]); ctx.restore();
+      }
+    }
+
+    function drawRaios(p) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(p.x, p.y);
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU + state.time * 0.25; ctx.fillStyle = `rgba(110,200,255,${0.06 * mescla})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 900, Math.sin(a) * 900); ctx.lineTo(Math.cos(a + 0.2) * 900, Math.sin(a + 0.2) * 900); ctx.fill(); }
+      ctx.restore();
+    }
+
+    function drawPetalas(t, dtv) {
+      ctx.fillStyle = t.petala;
+      for (const q of petalas) {
+        q.y += q.v * dtv; q.x -= (18 + Math.sin(state.time + q.f) * 16) * dtv; q.f += dtv * 1.6;
+        if (q.y > FLOOR_Y) { q.y = -8; q.x = Math.random() * (WORLD_W + 150); }
+        if (q.x < -10) q.x = WORLD_W + 10;
+        ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.ellipse(q.x, q.y, q.t, q.t * (0.3 + 0.7 * Math.abs(Math.sin(q.f))), q.f, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // ---------- Peças compartilhadas ----------
+    const CONTORNO = '#140e24';
+    function membro(x1, y1, x2, y2, dobra, larg, cor) {
+      const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+      const mx = (x1 + x2) / 2 - (dy / l) * dobra, my = (y1 + y2) / 2 + (dx / l) * dobra;
+      ctx.lineCap = ctx.lineJoin = 'round';
+      for (const [w, c] of [[larg + 3, CONTORNO], [larg, cor]]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke(); }
+    }
+    /** Preenche e contorna o caminho aberto em ctx. */
+    function forma(cor, w = 2) { ctx.lineJoin = 'round'; ctx.lineWidth = w; ctx.strokeStyle = CONTORNO; ctx.fillStyle = cor; ctx.fill(); ctx.stroke(); }
+    function poli(...pts) { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); }
+    function chama(x, y, ang, comp, larg, cores, fase = 0) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+      cores.forEach((cor, i) => {
+        const k = 1 - i * 0.28, w = larg * k, l = comp * k * (0.9 + 0.12 * Math.sin(state.time * 26 + fase + i)), o = Math.sin(state.time * 19 + fase + i * 2) * w * 0.5;
+        ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(0, 0, w, -Math.PI / 2, Math.PI / 2); ctx.quadraticCurveTo(-l * 0.5, w * 0.9 + o, -l, o); ctx.quadraticCurveTo(-l * 0.5, -w * 0.9 + o, 0, -w); ctx.fill();
+      });
+      ctx.restore();
+    }
+    function sombra(x, y, r) {
+      let piso = FLOOR_Y;
+      for (const pl of state.platforms) if (x > pl.x - 8 && x < pl.x + pl.w + 8 && y <= pl.y + 4 && pl.y < piso) piso = pl.y;
+      const k = Math.max(0.25, 1 - (piso - y) / 320);
+      ctx.fillStyle = `rgba(10,5,22,${0.42 * k})`; ctx.beginPath(); ctx.ellipse(x, piso + 3, r * k, 4.5 * k, 0, 0, TAU); ctx.fill();
+    }
+
+    // ---------- Elementos da arena ----------
+    function drawEarthWall(w, t) {
+      const x = w.x, y = w.y, h = w.h, l = w.w / 2, fim = w.life < 1.2 && !poucoMovimento ? Math.sin(state.time * 60) * 1.5 : 0;
+      ctx.save(); ctx.translate(fim, 0);
+      brilho(x, y - h * 0.5, 62, '#34d399', 0.35);
+      poli(x - l - 7, y, x - l - 1, y - h * 0.45, x - l + 3, y - h * 0.9, x - 3, y - h, x + l - 3, y - h * 0.94, x + l + 2, y - h * 0.5, x + l + 8, y); forma(vert(ctx, y - h, y, '#a39a8c', '#5b5349'), 2.5);
+      ctx.fillStyle = 'rgba(255,240,215,.28)'; poli(x - l + 3, y - h * 0.9, x - 3, y - h, x - 2, y - h * 0.4, x - l, y - h * 0.45); ctx.fill();
+      ctx.strokeStyle = '#8dffc4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 3, y - 6); ctx.lineTo(x + 4, y - h * 0.3); ctx.lineTo(x - 4, y - h * 0.5); ctx.lineTo(x + 3, y - h * 0.8); ctx.stroke();
+      ctx.restore();
+    }
+    function drawIceSpike(sp) {
+      if (sp.delay > 0 || sp.height <= 1) return;
+      const { x, y, height: h } = sp;
+      ctx.globalAlpha = Math.min(1, sp.life * 4);
+      brilho(x, y - h * 0.4, 46, '#6fd0ff', 0.6);
+      for (const [dx, k, w] of [[-13, 0.55, 8], [12, 0.68, 9], [0, 1, 13]]) {
+        const cx = x + dx, topo = cx + dx * 0.5, th = h * k;
+        poli(cx - w, y, topo, y - th, cx + w, y); ctx.fillStyle = '#4aa9e6'; ctx.fill();
+        poli(cx - w, y, topo, y - th, cx - w * 0.1, y); ctx.fillStyle = '#d8f5ff'; ctx.fill();
+        poli(cx - w * 0.1, y, topo, y - th, cx + w * 0.35, y); ctx.fillStyle = '#8fd8fb'; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function drawTornado(t) {
+      const a = Math.min(1, t.life * 2);
+      ctx.save(); ctx.lineCap = 'round';
+      brilho(t.x, t.y - t.height * 0.5, t.height * 0.75, '#ffe9a8', 0.35 * a);
+      for (let i = 0; i < 16; i++) {
+        const k = i / 15, y = t.y - k * t.height, rx = (0.22 + k * k * 0.8) * t.radius, o = Math.sin(state.time * 9 + k * 5) * 9 * k;
+        ctx.strokeStyle = `rgba(255,${245 - k * 12},${215 - k * 40},${(0.24 + 0.3 * (i % 3 === 0)) * a})`; ctx.lineWidth = 3 + k * 6;
+        const ini = state.time * 15 + i * 0.9, claro = ctx.strokeStyle;
+        // Traço escuro por baixo: sem ele o tornado some no cenário claro.
+        ctx.strokeStyle = `rgba(110,80,70,${0.3 * a})`; ctx.beginPath(); ctx.ellipse(t.x + o, y + 3, rx, 4 + k * 8, 0, ini, ini + 4.2); ctx.stroke(); ctx.strokeStyle = claro;
+        ctx.beginPath(); ctx.ellipse(t.x + o, y, rx, 4 + k * 8, 0, ini, ini + 4.2); ctx.stroke();
+      }
+      for (let i = 0; i < 12; i++) {
+        const k = (i * 0.137 + state.time * 0.55) % 1, ang = state.time * 11 + i * 2.1, rx = (0.3 + k * 0.85) * t.radius;
+        ctx.fillStyle = `rgba(110,85,70,${0.9 * a})`; ctx.beginPath(); ctx.arc(t.x + Math.cos(ang) * rx, t.y - k * t.height + Math.sin(ang) * 6, 2.4, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+    function raio(x1, y1, x2, y2, desvio) {
+      const pts = [[x1, y1]], n = Math.max(3, Math.round(Math.hypot(x2 - x1, y2 - y1) / 24));
+      for (let i = 1; i < n; i++) { const k = i / n; pts.push([x1 + (x2 - x1) * k + (Math.random() - 0.5) * desvio, y1 + (y2 - y1) * k + (Math.random() - 0.5) * desvio]); }
+      pts.push([x2, y2]);
+      return pts;
+    }
+    function drawLightningBolt(bolt) {
+      const a = Math.max(0, bolt.life / bolt.maxLife);
+      if (state.time - (bolt.pintado ?? -1) > 0.045) {
+        bolt.pintado = state.time; bolt.linhas = [];
+        for (let i = 1; i < bolt.points.length; i++) {
+          const p1 = bolt.points[i - 1], p2 = bolt.points[i], l = raio(p1.x, p1.y, p2.x, p2.y, 30);
+          bolt.linhas.push([l, 1]);
+          for (let k = 1; k < l.length - 1; k += 2) if (Math.random() < 0.6) bolt.linhas.push([raio(l[k][0], l[k][1], l[k][0] + (Math.random() - 0.3) * 80, l[k][1] + (Math.random() - 0.5) * 90, 16), 0.45]);
+        }
+      }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
+      for (const [w, cor] of [[16, 'rgba(40,120,255,.28)'], [7, 'rgba(110,200,255,.6)'], [2.6, '#ffffff']]) for (const [l, k] of bolt.linhas) {
+        ctx.globalAlpha = a * k; ctx.lineWidth = w * k; ctx.strokeStyle = cor; ctx.beginPath(); l.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.stroke();
+      }
+      ctx.restore();
+      for (const q of bolt.points) brilho(q.x, q.y, 60, '#8fd8ff', a * 0.9);
+    }
+    function drawOrbe(o) {
+      const y = o.y + Math.sin(state.time * 4 + o.x) * 3;
+      ctx.globalAlpha = o.life < 2 ? 0.4 + 0.6 * Math.abs(Math.sin(state.time * 8)) : 1;
+      brilho(o.x, y, 26, '#6ff0a8', 0.9);
+      ctx.fillStyle = '#e8fff0'; ctx.beginPath(); ctx.arc(o.x, y, 6, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#2fae78'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+
+    // ---------- Projéteis ----------
+    function drawElementalProjectile(pr) {
+      const ang = Math.atan2(pr.vy, pr.vx), r = pr.radius, cor = corDo(pr.element);
+      brilho(pr.x, pr.y, r * 3.2, cor, 0.75);
+      ctx.save(); ctx.translate(pr.x, pr.y);
+      if (pr.element === 'AIR') {
+        ctx.rotate(ang); ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) { ctx.globalAlpha = 1 - i * 0.24; ctx.strokeStyle = i ? '#ffe9a8' : '#ffffff'; ctx.lineWidth = 5 - i; ctx.beginPath(); ctx.arc(-r * 0.7 - i * 9, 0, r * 1.25 - i * 1.5, -1.05 + i * 0.12, 1.05 - i * 0.12); ctx.stroke(); }
+      } else if (pr.element === 'WATER') {
+        ctx.rotate(ang);
+        for (const [k, c] of [[1, '#1f78c8'], [0.72, '#55c0f7'], [0.38, '#e6f9ff']]) {
+          ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, r * k, -Math.PI / 2, Math.PI / 2);
+          for (let i = 0; i <= 8; i++) ctx.lineTo(-i * 7 * k, (r * k) * (1 - i / 8) + Math.sin(state.time * 22 - i * 0.9) * i * 0.9);
+          for (let i = 8; i >= 0; i--) ctx.lineTo(-i * 7 * k, -(r * k) * (1 - i / 8) + Math.sin(state.time * 22 - i * 0.9) * i * 0.9);
+          ctx.fill();
+        }
+      } else if (pr.element === 'EARTH') {
+        ctx.rotate(pr.rot * 0.6);
+        const R = [1, 0.84, 0.98, 0.8, 1, 0.88, 0.94], q = R.map((k, i) => [Math.cos((i / 7) * TAU) * r * k * 1.1, Math.sin((i / 7) * TAU) * r * k * 1.1]);
+        poli(...q.flat()); forma('#7a6f62', 2.5);
+        q.forEach(([x, y], i) => { const [x2, y2] = q[(i + 1) % 7]; ctx.fillStyle = `rgba(255,238,210,${0.04 + 0.32 * (i % 3) / 2})`; poli(r * 0.12, -r * 0.1, x, y, x2, y2); ctx.fill(); });
+        ctx.strokeStyle = '#7dffbd'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-r * 0.6, 0); ctx.lineTo(0, -r * 0.2); ctx.lineTo(r * 0.3, r * 0.5); ctx.stroke();
+      } else chama(0, 0, ang, r * 4.4, r * 1.05, state.blessings.blueFire ? CHAMA_AZUL : CHAMA, pr.y);
+      ctx.restore();
+    }
+    function drawEnemyFireball(ep) {
+      const cores = ep.isBlue ? CHAMA_AZUL : CHAMA;
+      if (ep.onda) {
+        brilho(ep.x, ep.y, 50, cores[1], 0.8);
+        for (let i = -1; i <= 1; i++) chama(ep.x + i * 10, FLOOR_Y - 5, -Math.PI / 2 - Math.sign(ep.vx) * 0.35, i ? 26 : 40, i ? 8 : 11, cores, i * 3);
+        return;
+      }
+      brilho(ep.x, ep.y, ep.radius * 3.4, cores[1], 0.8);
+      if (ep.raio) {
+        const a = Math.atan2(ep.vy, ep.vx), l = raio(ep.x - Math.cos(a) * 46, ep.y - Math.sin(a) * 46, ep.x, ep.y, 12);
+        ctx.lineJoin = ctx.lineCap = 'round';
+        for (const [w, c] of [[7, '#3f9dff'], [3, '#ffffff']]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); l.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.stroke(); }
+      } else chama(ep.x, ep.y, Math.atan2(ep.vy, ep.vx), ep.radius * 4, ep.radius, cores, ep.x * 0.01);
+    }
+
+    // ---------- Herói: andarilho de chapéu de palha e cachecol na cor do elemento ----------
+    const cachecol = Array.from({ length: 9 }, () => ({ x: 0, y: 0 }));
+    function drawHeroi(p, dtv) {
+      const f = p.facing, cor = corDo(p.element), pe = p.radius;
+      sombra(p.x, p.y + pe, 20);
+      if (p.dashTimer > 0) for (let i = 1; i <= 4; i++) brilho(p.x - f * i * 17, p.y, 32 - i * 4, cor, 0.55 - i * 0.1);
+
+      // Cachecol: corrente de pontos que segue o pescoço, solta ao vento.
+      const ox = p.x - f * 4, oy = p.y - 9;
+      if (Math.hypot(cachecol[0].x - ox, cachecol[0].y - oy) > 160) cachecol.forEach((c) => { c.x = ox; c.y = oy; });
+      cachecol[0].x = ox; cachecol[0].y = oy;
+      for (let i = 1; i < cachecol.length; i++) {
+        const a = cachecol[i - 1], c = cachecol[i];
+        c.x += (-f * 42 - p.vx * 0.12) * dtv; c.y += (22 + Math.sin(state.time * 8 - i * 0.8) * 46) * dtv;
+        const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1, max = 6.2;
+        if (d > max) { c.x = a.x + (dx / d) * max; c.y = a.y + (dy / d) * max; }
+      }
+      const piscando = p.invulnTimer > 0 && Math.floor(p.invulnTimer * 16) % 2 === 0;
+      ctx.save();
+      if (piscando) ctx.globalAlpha = 0.45;
+      if (p.despertarActive) {
+        brilho(p.x, p.y, 110 + Math.sin(state.time * 8) * 8, '#5cc8ff', 0.9);
+        ctx.strokeStyle = 'rgba(200,240,255,.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(p.x, p.y, 54, 22, state.time * 0.6, 0, TAU); ctx.stroke();
+      }
+      ctx.lineCap = 'round';
+      for (const [extra, c] of [[3, CONTORNO], [0, p.despertarActive ? '#dff7ff' : cor]]) for (let i = 1; i < cachecol.length; i++) { ctx.strokeStyle = c; ctx.lineWidth = 7.5 - i * 0.3 + extra; ctx.beginPath(); ctx.moveTo(cachecol[i - 1].x, cachecol[i - 1].y); ctx.lineTo(cachecol[i].x, cachecol[i].y); ctx.stroke(); }
+
+      ctx.translate(p.x, p.y);
+      ctx.scale(f, 1);
+      const correndo = p.onGround && Math.abs(p.vx) > 40, ph = p.x * 0.085 * f, mov = f * p.vx / 355, q = p.squash || 0;
+      ctx.translate(0, pe); ctx.scale(1 + q * 0.22, 1 - q * 0.2); ctx.translate(0, -pe);
+      if (p.dashTimer > 0) ctx.rotate(0.45); else ctx.rotate(Math.max(-0.2, Math.min(0.2, mov * 0.14)));
+      const resp = Math.sin(state.time * 3) * 0.7;
+
+      if (p.gliding) {
+        // Asa de pano em forma de folha dupla
+        const b = Math.sin(state.time * 6) * 2;
+        ctx.beginPath(); ctx.moveTo(0, -52); ctx.quadraticCurveTo(-34, -72 + b, -62, -42 + b); ctx.quadraticCurveTo(-30, -50, 0, -44); ctx.quadraticCurveTo(30, -50, 62, -42 - b); ctx.quadraticCurveTo(34, -72 - b, 0, -52); forma('#ffe9a8', 2.5);
+        ctx.strokeStyle = '#b9743f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-54, -45 + b); ctx.quadraticCurveTo(-26, -61, 0, -48); ctx.quadraticCurveTo(26, -61, 54, -45 - b); ctx.stroke();
+        membro(-5, -6, -8, -46, 2, 5, '#f3e7cf'); membro(5, -6, 9, -46, -2, 5, '#f3e7cf');
+      }
+
+      const perna = (s, c) => {
+        if (correndo) { const a = ph + (s > 0 ? Math.PI : 0); membro(s * 2, 5, Math.cos(a) * 12, pe - 2 - Math.max(0, Math.sin(a)) * 11, -4, 6.5, c); }
+        else if (!p.onGround) membro(s * 2, 5, s * 5 - 3, s > 0 ? 13 : 19, -5, 6.5, c);
+        else membro(s * 3, 5, s * 6, pe - 2, -1.5, 6.5, c);
+      };
+      const lancando = p.bendAnimTimer > 0, mira = p.aimAngle ?? 0, ml = Math.atan2(Math.sin(mira), Math.cos(mira) * f);
+      if (!p.gliding) { const b = correndo ? Math.cos(ph) * 9 : -7; membro(-5, -6, -4 + b, 6 + resp, 3, 5, '#cbb894'); }
+      perna(-1, '#2c3566'); perna(1, '#3b4788');
+
+      // Casaco
+      ctx.beginPath(); ctx.moveTo(-8, -11 + resp); ctx.quadraticCurveTo(-12, 0, -13 - (correndo ? 3 : 0), 12); ctx.lineTo(-3, 9); ctx.lineTo(2, 13); ctx.lineTo(11, 11); ctx.quadraticCurveTo(11, -2, 8, -11 + resp); ctx.closePath();
+      forma(vert(ctx, -11, 13, '#fff8e8', '#d9c39c'), 2.2);
+      ctx.fillStyle = 'rgba(80,50,90,.22)'; poli(-8, -10, -3, -10, -6, 10, -13, 12); ctx.fill();
+      ctx.fillStyle = '#3b4788'; ctx.fillRect(-11, 1, 22, 4.5);
+      ctx.strokeStyle = '#3b4788'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5, -11); ctx.lineTo(-1, 1); ctx.stroke();
+
+      // Cabeça e chapéu
+      ctx.beginPath(); ctx.arc(1, -19 + resp, 9, 0, TAU); forma('#e9b48c', 2.2);
+      ctx.fillStyle = 'rgba(90,40,50,.35)'; ctx.beginPath(); ctx.arc(1, -19 + resp, 8, Math.PI, TAU); ctx.fill();
+      ctx.fillStyle = p.despertarActive ? '#ffffff' : '#1d1530'; ctx.beginPath(); ctx.ellipse(5.5, -17.5 + resp, 1.5, 2.3, 0, 0, TAU); ctx.fill();
+      if (p.despertarActive) brilho(6, -18, 14, '#bff0ff', 1);
+      ctx.strokeStyle = p.despertarActive ? '#dff7ff' : cor; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-6, -10 + resp); ctx.lineTo(7, -10 + resp); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-20, -20 + resp); ctx.quadraticCurveTo(-8, -29, 0, -38 + resp); ctx.quadraticCurveTo(9, -29, 21, -21 + resp); ctx.quadraticCurveTo(0, -15, -20, -20 + resp); forma(vert(ctx, -38, -17, '#ffe0a0', '#c98d4c'), 2.2);
+      ctx.strokeStyle = 'rgba(120,70,40,.5)'; ctx.lineWidth = 1; for (const x of [-11, -4, 4, 12]) { ctx.beginPath(); ctx.moveTo(0, -36 + resp); ctx.lineTo(x, -18.5 + resp); ctx.stroke(); }
+
+      // Braço da frente, apontado para a mira durante o golpe
+      if (!p.gliding) {
+        let hx = 9, hy = 5 + resp;
+        if (lancando) { hx = 4 + Math.cos(ml) * 19; hy = -6 + Math.sin(ml) * 19; } else if (correndo) { hx = 6 - Math.cos(ph) * 9; hy = 4; }
+        membro(4, -6, hx, hy, 3, 5.5, '#f8ecd2');
+        ctx.beginPath(); ctx.arc(hx, hy, 3.4, 0, TAU); ctx.fillStyle = '#e9b48c'; ctx.fill();
+        brilho(hx, hy, lancando ? 30 : 15, cor, lancando ? 1 : 0.8);
+      }
+      ctx.restore();
+
+      if (p.despertarActive) ['AIR', 'WATER', 'EARTH', 'FIRE'].forEach((e, i) => {
+        const a = state.time * 4 + (i * Math.PI) / 2, x = p.x + Math.cos(a) * 54, y = p.y + Math.sin(a) * 22;
+        brilho(x, y, 24, corDo(e), 1); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+      });
+    }
+
+    // ---------- Inimigos ----------
+    function drawEnemy(e) {
+      const branco = e.hitFlash > 0, K = (c) => (branco ? '#ffffff' : c), pe = e.radius, dir = state.player.x >= e.x ? 1 : -1;
+      e.passo = (e.passo || 0) + Math.min(6, Math.abs(e.x - (e.ultimoX ?? e.x))); e.ultimoX = e.x;
+      if (e.type !== 'DARK_SPIRIT') sombra(e.x, e.y + pe, pe);
+
+      if (e.type === 'LIGHTNING_ELITE' && e.telegraphTimer > 0) {
+        const k = 1 - e.telegraphTimer / 0.65;
+        ctx.save(); ctx.translate(e.x, e.y - 8); ctx.rotate(e.aimAngle); ctx.fillStyle = `rgba(120,205,255,${0.12 + k * 0.3})`; ctx.fillRect(0, -1 - 6 * (1 - k), 620, 2 + 12 * (1 - k)); ctx.restore();
+        brilho(e.x, e.y - 8, 20 + k * 34, '#7ccfff', 1);
+      }
+      if (e.isBoss && e.specialBossTimer < 0.6) brilho(e.x, e.y - 10, 50 + (0.6 - e.specialBossTimer) * 110, e.isDama ? '#4fb8ff' : '#ff7a2b', 0.9);
+      if (e.isBoss && e.furia) brilho(e.x, e.y, 85 + Math.sin(state.time * 9) * 8, e.isDama ? '#4f7dff' : '#ff4a2b', 0.6);
+
+      ctx.save(); ctx.translate(e.x, e.y); ctx.scale(dir, 1);
+      if (e.type === 'DARK_SPIRIT') espectro(e, K);
+      else if (e.isBoss) (e.isDama ? dama : general)(e, K, pe);
+      else soldado(e, K, pe);
+      ctx.restore();
+
+      if (e.burnTimer > 0) for (let i = 0; i < 3; i++) chama(e.x + (i - 1) * pe * 0.6, e.y + pe * (0.3 - (i % 2) * 0.7), -Math.PI / 2, 24, 5, state.blessings.blueFire ? CHAMA_AZUL : CHAMA, i * 2);
+      if (e.wetStacks > 0 && !(e.frozenTimer > 0)) { ctx.fillStyle = '#8fdcff'; for (let i = 0; i < 4; i++) { const k = (state.time * 1.4 + i * 0.27) % 1; ctx.globalAlpha *= 1; ctx.beginPath(); ctx.ellipse(e.x + (i - 1.5) * pe * 0.5, e.y - pe * 0.6 + k * pe * 1.5, 2, 3.4, 0, 0, TAU); ctx.fill(); } }
+      if (e.frozenTimer > 0) {
+        const r = pe + 9;
+        poli(e.x - r, e.y + pe, e.x - r - 3, e.y - r * 0.4, e.x - r * 0.5, e.y - r * 1.35, e.x + r * 0.25, e.y - r * 1.6, e.x + r, e.y - r * 0.8, e.x + r + 4, e.y + pe);
+        ctx.fillStyle = 'rgba(130,215,255,.45)'; ctx.fill(); ctx.strokeStyle = '#e6fbff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.4)'; poli(e.x - r * 0.5, e.y - r * 1.35, e.x - r * 0.1, e.y - r * 1.45, e.x - r * 0.5, e.y + pe, e.x - r * 0.9, e.y + pe); ctx.fill();
+      }
+      if (!e.isBoss && e.hp < e.maxHp && !e.dead) {
+        const y = e.y - pe - 32;
+        ctx.fillStyle = CONTORNO; ctx.beginPath(); ctx.roundRect(e.x - 21, y, 42, 7, 3.5); ctx.fill();
+        ctx.fillStyle = e.frozenTimer > 0 ? '#7ad4ff' : '#ff5a4d'; ctx.beginPath(); ctx.roundRect(e.x - 19.5, y + 1.5, Math.max(4, 39 * Math.max(0, e.hp / e.maxHp)), 4, 2); ctx.fill();
+      }
+    }
+    function pernas(e, pe, cor, larg = 7, amp = 9) {
+      const a = e.passo * 0.13, ar = e.y + pe < FLOOR_Y - 2 && Math.abs(e.vy) > 30;
+      for (const s of [-1, 1]) { const q = a + (s > 0 ? Math.PI : 0); if (ar) membro(s * 4, 6, s * 7, pe - 7, -3, larg, cor); else membro(s * 4, 6, s * 4 + Math.cos(q) * amp * 0.8, pe - 2 - Math.max(0, Math.sin(q)) * 7, -3, larg, cor); }
+    }
+    function soldado(e, K, pe) {
+      const tipo = e.type, raioso = tipo === 'LIGHTNING_ELITE', mago = tipo === 'FIRE_MAGE', escudo = tipo === 'SHIELD_WARRIOR';
+      const base = raioso ? '#34508f' : mago ? '#8e2f34' : escudo ? '#5b4658' : '#6b3238', claro = raioso ? '#86b6f2' : mago ? '#e2734f' : escudo ? '#a08aa0' : '#c25a48', luz = raioso ? '#7fdcff' : '#ffb03a';
+      const pronto = Math.max(0, 1 - e.attackCooldown * 2.5), bal = Math.sin(e.passo * 0.26) * 1.4;
+      ctx.translate(0, bal);
+      if (!mago) pernas(e, pe - bal, K('#2b2236'));
+      if (mago) { // manto longo
+        ctx.beginPath(); ctx.moveTo(-8, -10); ctx.quadraticCurveTo(-13, 6, -16 - Math.sin(state.time * 5) * 1.5, pe); ctx.lineTo(14, pe); ctx.quadraticCurveTo(11, 4, 8, -10); ctx.closePath(); forma(K(vert(ctx, -10, pe, claro, base)));
+        ctx.strokeStyle = K('#ffcf7a'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-15, pe - 3); ctx.lineTo(13, pe - 3); ctx.moveTo(3, -9); ctx.lineTo(4, pe - 3); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(-10, -11); ctx.lineTo(10, -11); ctx.lineTo(12, 2); ctx.lineTo(9, 12); ctx.lineTo(-9, 12); ctx.lineTo(-12, 2); ctx.closePath(); forma(K(vert(ctx, -11, 12, claro, base)));
+        ctx.strokeStyle = K(CONTORNO); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-11, 1); ctx.lineTo(11, 1); ctx.moveTo(-10, 6.5); ctx.lineTo(10, 6.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-9, -9, 6, 0, TAU); forma(K(claro)); // ombreira
+      }
+      // Elmo com fenda acesa
+      ctx.beginPath(); ctx.moveTo(-9, -12); ctx.lineTo(-10, -21); ctx.quadraticCurveTo(-8, -32, 1, -32); ctx.quadraticCurveTo(11, -31, 11, -20); ctx.lineTo(8, -11); ctx.closePath(); forma(K(mago ? base : '#3d3248'));
+      if (mago) { ctx.beginPath(); ctx.moveTo(-9, -22); ctx.quadraticCurveTo(-8, -42, -17, -40); ctx.quadraticCurveTo(2, -44, 11, -22); ctx.closePath(); forma(K(claro)); }
+      else if (raioso) for (const s of [-5, 5]) { membro(s, -30, s * 1.5 - 3, -43, 0, 2.5, K(claro)); brilho(s * 1.5 - 3, -43, 9, luz, 0.7 + 0.3 * Math.sin(state.time * 20 + s)); }
+      else { ctx.beginPath(); ctx.moveTo(-3, -31); ctx.quadraticCurveTo(-8, -45, -17, -42); ctx.quadraticCurveTo(-11, -36, -9, -25); ctx.closePath(); forma(K(claro)); }
+      ctx.fillStyle = luz; ctx.fillRect(1, -22, 9, 3.2); brilho(6, -20.500, 11, luz, 0.9);
+
+      if (escudo) {
+        membro(3, -5, 13, 0, 2, 5.5, K('#5b4658'));
+        ctx.beginPath(); ctx.moveTo(11, -20); ctx.quadraticCurveTo(24, -2, 12, 21); ctx.lineTo(8, 19); ctx.lineTo(8, -18); ctx.closePath(); forma(K(vert(ctx, -20, 21, '#e8e6f0', '#8d8aa3')), 2.5);
+        ctx.beginPath(); ctx.arc(14, 0, 4, 0, TAU); forma(K('#ffb03a'), 1.5);
+      } else if (mago) {
+        const my = -2 - pronto * 12; membro(3, -5, 15, my, 3, 5.5, K(claro)); chama(17, my - 3, -Math.PI / 2, 16 + pronto * 18, 4 + pronto * 5, CHAMA, 1); brilho(17, my - 5, 18 + pronto * 24, '#ff8a2b', 0.8);
+      } else if (raioso) {
+        const c = e.telegraphTimer > 0 ? 1 : 0; membro(3, -5, 16, -4 - c * 4, 3, 5.5, K(claro)); membro(12, 4, 21, -14 - c * 4, 0, 3, K('#d8c08a')); brilho(21, -15 - c * 4, 12 + c * 18, luz, 0.9);
+      } else { // lança
+        const px = pronto * 6; membro(3, -5, 12 + px, 1, 3, 5.5, K(claro)); membro(-12 + px, 6, 25 + px, -3, 0, 2.6, K('#9a7650')); poli(24 + px, -7, 37 + px, -5.5, 26 + px, 1); forma(K('#eceaf4'), 1.6);
+      }
+    }
+    function espectro(e, K) {
+      const r = e.radius, t = state.time * 4 + (e.bobPhase || 0) * 0.2;
+      brilho(0, 0, r * 2.3, '#8a4fe0', 0.7);
+      ctx.beginPath(); ctx.moveTo(r * 0.95, -4); ctx.arc(0, -4, r * 0.95, 0, Math.PI, true);
+      for (let i = 0; i <= 8; i++) ctx.lineTo(-r * 0.95 + (i / 8) * r * 1.9 - 7, r * (i % 2 ? 1.5 : 0.75) + Math.sin(t + i) * 5);
+      ctx.closePath(); forma(K(vert(ctx, -r, r * 1.5, '#6a3fb0', '#1c0f38')), 2.2);
+      // Máscara
+      ctx.beginPath(); ctx.ellipse(5, -5, 11, 13.5, 0.1, 0, TAU); forma(K('#f1e6ff'), 2);
+      ctx.fillStyle = '#2a0f4a'; for (const [x, s] of [[1, -1], [10, 1]]) { ctx.beginPath(); ctx.ellipse(x, -7, 2.6, 4.2, s * 0.35, 0, TAU); ctx.fill(); brilho(x, -7, 8, '#e06bff', 1); }
+      ctx.strokeStyle = '#8a4fe0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5, -18); ctx.lineTo(5, -11); ctx.moveTo(1, 3); ctx.quadraticCurveTo(5, 1, 9, 3); ctx.stroke();
+    }
+    // Chefe 1: general de armadura de carvão com brasa viva nas frestas
+    function general(e, K, pe) {
+      const v = Math.sin(state.time * 4) * 3, golpe = Math.max(0, 1 - Math.min(e.attackCooldown, e.specialBossTimer) * 2.5);
+      ctx.beginPath(); ctx.moveTo(-10, -22); ctx.quadraticCurveTo(-36, 0, -40 + v, pe - 1); ctx.lineTo(-22, pe - 8); ctx.lineTo(-10, pe - 2); ctx.lineTo(6, -18); ctx.closePath(); forma(K(vert(ctx, -22, pe, '#d13b2e', '#5a1326')), 2.5);
+      pernas(e, pe, K('#33283c'), 10, 10);
+      ctx.beginPath(); ctx.moveTo(-17, -20); ctx.lineTo(17, -20); ctx.lineTo(19, -2); ctx.lineTo(12, 14); ctx.lineTo(-12, 14); ctx.lineTo(-19, -2); ctx.closePath(); forma(K(vert(ctx, -20, 14, '#6d5a70', '#2b2134')), 2.8);
+      ctx.strokeStyle = '#ff8a2b'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-8, -14); ctx.lineTo(1, -4); ctx.lineTo(-4, 4); ctx.lineTo(3, 12); ctx.moveTo(1, -4); ctx.lineTo(12, -9); ctx.stroke(); brilho(1, -3, 26, '#ff7a2b', 0.8);
+      for (const x of [-18, 16]) { ctx.beginPath(); ctx.arc(x, -18, 9.500, 0, TAU); forma(K('#7d6880'), 2.5); poli(x - 5, -26, x, -39, x + 5, -26); forma(K('#ffcf7a'), 1.8); }
+      ctx.beginPath(); ctx.moveTo(-10, -24); ctx.lineTo(-11, -36); ctx.quadraticCurveTo(0, -48, 12, -36); ctx.lineTo(10, -23); ctx.lineTo(3, -19); ctx.closePath(); forma(K('#453748'), 2.5);
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 7, -41); ctx.quadraticCurveTo(s * 25, -43, s * 21, -60); ctx.quadraticCurveTo(s * 15, -49, s * 3, -45); ctx.closePath(); forma(K('#ffcf7a'), 2); }
+      ctx.fillStyle = '#ffe27a'; poli(0, -34, 11, -36, 10, -31, 1, -30.500); ctx.fill(); brilho(6, -33, 16, '#ff8a2b', 1);
+      const mx = 24 + golpe * 6, my = -6 - golpe * 12; membro(12, -14, mx, my, 5, 9, K('#6d5a70')); chama(mx + 3, my - 4, -Math.PI / 2, 26 + golpe * 26, 8 + golpe * 6, CHAMA); brilho(mx + 3, my - 6, 34 + golpe * 26, '#ff8a2b', 0.9);
+    }
+    // Chefe 2: dama mascarada de vestes noturnas que luta com leque e raios
+    function dama(e, K, pe) {
+      const v = Math.sin(state.time * 5), golpe = Math.max(0, 1 - Math.min(e.attackCooldown, e.specialBossTimer) * 2.5);
+      for (const s of [0, 1]) { ctx.strokeStyle = K(s ? '#9fd8ff' : '#3d62c9'); ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-6, -14); ctx.bezierCurveTo(-26, -24 + s * 14 + v * 4, -34, 4 + s * 12 - v * 6, -52, -8 + s * 20 + v * 6); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(-9, -20); ctx.quadraticCurveTo(-7, -4, -22, pe); ctx.quadraticCurveTo(0, pe - 7, 21, pe); ctx.quadraticCurveTo(8, -4, 9, -20); ctx.closePath(); forma(K(vert(ctx, -20, pe, '#5c7fe6', '#1b1f55')), 2.5);
+      ctx.fillStyle = K('#e8d9a8'); ctx.fillRect(-8, -5, 16, 5); ctx.strokeStyle = K('#bfe6ff'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(2, 0); ctx.quadraticCurveTo(3, 14, 8, pe - 4); ctx.stroke();
+      // Cabelo prateado em arco e meia-máscara
+      ctx.beginPath(); ctx.moveTo(8, -40); ctx.bezierCurveTo(-4, -54, -26, -44, -19, -16); ctx.quadraticCurveTo(-13, -22, -9, -25); ctx.closePath(); forma(K('#e7ecff'), 2.2);
+      ctx.beginPath(); ctx.arc(1, -31, 10, 0, TAU); forma(K('#f0cdb8'), 2.2);
+      ctx.beginPath(); ctx.moveTo(-9, -34); ctx.quadraticCurveTo(0, -44, 11, -34); ctx.lineTo(10, -28); ctx.lineTo(-7, -29); ctx.closePath(); forma(K('#273a8f'), 2);
+      ctx.fillStyle = '#d8f5ff'; ctx.beginPath(); ctx.ellipse(6, -31.500, 2.8, 1.5, 0, 0, TAU); ctx.fill(); brilho(6, -31.500, 12, '#6fd0ff', 1);
+      ctx.strokeStyle = K('#e8d9a8'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -44, 8, 0.2, Math.PI - 0.2, true); ctx.stroke();
+      const mx = 19 + golpe * 6, my = -14 - golpe * 10; membro(6, -16, mx, my, 4, 6, K('#5c7fe6'));
+      ctx.save(); ctx.translate(mx, my); ctx.rotate(-0.5 - golpe * 0.4); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 21, -1.05, 1.05); ctx.closePath(); forma(K('#cfeaff'), 2); ctx.strokeStyle = '#3d62c9'; ctx.lineWidth = 1.4; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(i * 0.4) * 20, Math.sin(i * 0.4) * 20); ctx.stroke(); } ctx.restore();
+      brilho(mx + 12, my - 6, 28 + golpe * 34, '#4fb8ff', 0.8);
+    }
+
+    // ---------- Partículas, textos e avisos ----------
+    function drawParticlesAndTexts() {
+      for (const pt of state.particles) {
+        const a = Math.max(0, pt.life / pt.maxLife);
+        if (pt.tipo === 'anel') { ctx.globalAlpha = a; ctx.strokeStyle = pt.color; ctx.lineWidth = 1 + 5 * a; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.radius * (1 - a * a), 0, TAU); ctx.stroke(); }
+        else if (pt.tipo === 'lasca') { ctx.globalAlpha = Math.min(1, a * 2); ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(pt.life * 14); ctx.fillStyle = pt.color; poli(-pt.radius, pt.radius * 0.5, 0, -pt.radius, pt.radius, pt.radius * 0.7); ctx.fill(); ctx.restore(); }
+        else if (pt.tipo === 'fumaca') { ctx.globalAlpha = a * 0.3; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.radius * (2.6 - a * 1.6), 0, TAU); ctx.fill(); }
+        else { ctx.globalAlpha = 1; brilho(pt.x, pt.y, pt.radius * 2.4 * (0.4 + a * 0.6), pt.color, a); }
+      }
+      ctx.lineJoin = 'round'; ctx.textAlign = 'center';
+      for (const ft of state.floatingTexts) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, ft.alpha * 1.6));
+        ctx.font = `800 ${ft.size + 2}px "Plus Jakarta Sans", system-ui, sans-serif`;
+        const x = Math.max(90, Math.min(WORLD_W - 90, ft.x));
+        ctx.strokeStyle = CONTORNO; ctx.lineWidth = 4.5; ctx.strokeText(ft.text, x, ft.y); ctx.fillStyle = ft.color; ctx.fillText(ft.text, x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function drawAvisos() {
+      ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+      const texto = (s, x, y, tam, cor, fonte = 'Cinzel, Georgia, serif') => { ctx.font = `900 ${tam}px ${fonte}`; ctx.strokeStyle = CONTORNO; ctx.lineWidth = tam * 0.24; ctx.strokeText(s, x, y); ctx.fillStyle = cor; ctx.fillText(s, x, y); };
+      if (state.waveBannerTimer > 0) {
+        const k = state.waveBannerTimer, chefe = state.wave % 3 === 0;
+        ctx.globalAlpha = Math.min(1, k, (2.4 - k) * 5);
+        const d = ctx.createLinearGradient(200, 0, 800, 0); d.addColorStop(0, 'rgba(20,12,36,0)'); d.addColorStop(0.5, chefe ? 'rgba(120,16,40,.85)' : 'rgba(20,12,36,.8)'); d.addColorStop(1, 'rgba(20,12,36,0)');
+        ctx.fillStyle = d; ctx.fillRect(200, 100, 600, 66);
+        texto(chefe ? `Onda ${state.wave}: batalha de chefe` : `Onda ${state.wave}`, 500, 145, 34, chefe ? '#ffd0b8' : '#ffcf7a');
+      }
+      ctx.globalAlpha = 1;
+      if (state.streak > 1) { ctx.globalAlpha = Math.min(1, state.streakTimer); texto(`${state.streak} seguidos  x${multiplicador().toFixed(1).replace('.', ',')}`, 880, 46, 20, '#ffcf7a', '"Plus Jakarta Sans", system-ui, sans-serif'); ctx.globalAlpha = 1; }
+    }
+
+    // --------------------------------------------------------------------------
+    // 8. LOOP PRINCIPAL E EVENTOS DE ENTRADA
+    // --------------------------------------------------------------------------
+    function gameLoop(timestamp) {
+      requestAnimationFrame(gameLoop);
+      const dt = Math.min(0.05, Math.max(0, (timestamp - (state.lastTimestamp || timestamp)) / 1000));
+      ajustarQualidade(timestamp - (state.lastTimestamp || timestamp));
+      state.lastTimestamp = timestamp;
+      update(dt);
+      if (state.running && !state.paused) audio.musica(state.enemies.some((e) => e.isBoss));
+      render();
+    }
+
+    function togglePause() {
+      if (!state.running || state.gameOver || state.inUpgradeMenu) return;
+      state.paused = !state.paused;
+      soltarTudo();
+      dom.screenPause.hidden = !state.paused;
+    }
+    function soltarTudo() { state.keys = {}; state.pointer.down = false; }
+    // Trocar de aba ou janela pausa e evita teclas "presas".
+    function aoSair() { soltarTudo(); if (!state.paused) togglePause(); }
+    window.addEventListener('blur', aoSair);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) aoSair(); });
+
+    const ORDEM = ['AIR', 'WATER', 'EARTH', 'FIRE'];
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && jogando()) e.preventDefault();
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; // tecla segurada não repete pulo nem especial
+      state.keys[e.code] = true;
+
+      const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+      if (n >= 0) {
+        if (state.inUpgradeMenu) dom.upgradeCards.children[n]?.click();
+        else selectElement(ORDEM[n]);
+      }
+      if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') handleJump();
+      if (e.code === 'KeyQ' || e.code === 'KeyC') performDash();
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK' || e.code === 'KeyX') performSpecialBending();
+      if (e.code === 'KeyE') activateDespertarState();
+      if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+    });
+    window.addEventListener('keyup', (e) => {
+      state.keys[e.code] = false;
+      if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') releaseJump();
+    });
+
+    function mirar(e) {
+      const rect = canvas.getBoundingClientRect();
+      state.pointer.x = ((e.clientX - rect.left) / rect.width) * WORLD_W;
+      state.pointer.y = ((e.clientY - rect.top) / rect.height) * WORLD_H;
+    }
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!jogando()) return;
+      mirar(e);
+      state.player.facing = state.pointer.x >= state.player.x ? 1 : -1;
+      if (e.button === 2) performSpecialBending();
+      else if (e.button === 0) state.pointer.down = true; // segurar continua atacando na direção da mira
+    });
+    canvas.addEventListener('pointermove', mirar);
+    for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, (e) => { if (e.target === canvas || e.pointerType === 'mouse') state.pointer.down = false; });
+    canvas.addEventListener('wheel', (e) => {
+      if (!jogando()) return;
+      e.preventDefault();
+      selectElement(ORDEM[(ORDEM.indexOf(state.player.element) + (e.deltaY > 0 ? 1 : 3)) % 4]);
+    }, { passive: false });
+
+    // Tira o foco após o clique, para o Espaço pular em vez de apertar o botão de novo.
+    const aoClicar = (el, fn) => el.addEventListener('click', () => { el.blur(); fn(); });
+    document.querySelectorAll('.elem-btn').forEach((btn) => aoClicar(btn, () => selectElement(btn.dataset.elem)));
+    aoClicar(dom.btnSpecial, performSpecialBending);
+    aoClicar(dom.btnDespertarState, activateDespertarState);
+    aoClicar(dom.btnPause, togglePause);
+    aoClicar(document.getElementById('btn-resume'), togglePause);
+    aoClicar(document.getElementById('btn-start'), startGame);
+    aoClicar(document.getElementById('btn-restart'), startGame);
+    aoClicar(dom.btnMute, () => {
+      const mudo = audio.toggleMute();
+      icone(dom.btnMute.firstElementChild, mudo ? 'MUDO' : 'SOM');
+      dom.btnMute.setAttribute('aria-label', mudo ? 'Ligar som' : 'Desligar som');
+    });
+
+    function botaoToque(id, tecla, aoApertar, aoSoltar) {
+      const el = document.getElementById(id);
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (tecla) state.keys[tecla] = true; aoApertar?.(); });
+      for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => { if (tecla) state.keys[tecla] = false; aoSoltar?.(); });
+    }
+    botaoToque('touch-left', 'TouchLeft');
+    botaoToque('touch-right', 'TouchRight');
+    botaoToque('touch-attack', 'TouchAttack');
+    botaoToque('touch-jump', 'TouchJump', handleJump, releaseJump);
+    botaoToque('touch-special', null, performSpecialBending);
+    botaoToque('touch-dash', null, performDash);
+
+    document.querySelectorAll('svg[data-icone]').forEach((el) => icone(el, el.dataset.icone));
+    initArenaPlatforms();
+    state.player.y = FLOOR_Y - state.player.radius;
+    state.player.onGround = true;
+    selectElement('AIR');
+    document.querySelector('#start-highscore strong').textContent = state.highScore;
+    resizeCanvas();
+    document.fonts?.ready.then(resizeCanvas); // a altura do HUD muda quando a fonte chega
+    requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
